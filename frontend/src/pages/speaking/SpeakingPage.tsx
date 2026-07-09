@@ -66,11 +66,11 @@ async function getSupportedMimeType(): Promise<string> {
 
 function RoleBadge({ role }: { role: Role }) {
   const label = {
-    idle: 'Ready',
-    listening: 'Listening',
-    thinking: 'Thinking',
-    speaking: 'Speaking',
-    connecting: 'Connecting',
+    idle: 'Sẵn sàng',
+    listening: 'Đang nghe',
+    thinking: 'Đang suy nghĩ',
+    speaking: 'Đang nói',
+    connecting: 'Đang kết nối',
   }[role]
 
   const dotColor = {
@@ -102,12 +102,12 @@ function SessionConfigPanel({
 
   return (
     <div className="rounded-[32px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-6 shadow-[0_18px_50px_var(--voc-shadow-soft)]">
-      <h3 className="text-sm font-semibold text-[var(--voc-text)] mb-4">Session Configuration</h3>
+      <h3 className="mb-4 text-sm font-semibold text-[var(--voc-text)]">Cấu hình phiên</h3>
 
       <div className="space-y-4">
         <div>
           <label className="block text-xs font-medium text-[var(--voc-text-soft)] mb-1">
-            Speaking Part
+            Phần Speaking
           </label>
           <select
             value={part}
@@ -115,36 +115,36 @@ function SessionConfigPanel({
             disabled={disabled}
             className="w-full rounded-xl border border-[var(--voc-border)] bg-[var(--voc-panel-muted)] px-3 py-2 text-sm text-[var(--voc-text)]"
           >
-            <option value="part_1">Part 1 - Introduction & Interview</option>
-            <option value="part_2">Part 2 - Long Turn</option>
-            <option value="part_3">Part 3 - Discussion</option>
+            <option value="part_1">Part 1 - Giới thiệu & phỏng vấn</option>
+            <option value="part_2">Part 2 - Bài nói dài</option>
+            <option value="part_3">Part 3 - Thảo luận</option>
           </select>
         </div>
 
         <div>
           <label className="block text-xs font-medium text-[var(--voc-text-soft)] mb-1">
-            Topic (optional)
+            Chủ đề (không bắt buộc)
           </label>
           <input
             type="text"
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
             disabled={disabled}
-            placeholder="e.g., Travel, Technology, Education"
+            placeholder="ví dụ: Travel, Technology, Education"
             className="w-full rounded-xl border border-[var(--voc-border)] bg-[var(--voc-panel-muted)] px-3 py-2 text-sm text-[var(--voc-text)] placeholder:text-[var(--voc-text-soft)]"
           />
         </div>
 
         <div>
           <label className="block text-xs font-medium text-[var(--voc-text-soft)] mb-1">
-            Your Goal (optional)
+            Mục tiêu của bạn (không bắt buộc)
           </label>
           <input
             type="text"
             value={userGoal}
             onChange={(e) => setUserGoal(e.target.value)}
             disabled={disabled}
-            placeholder="e.g., Improve fluency, Practice vocabulary"
+            placeholder="ví dụ: Improve fluency, Practice vocabulary"
             className="w-full rounded-xl border border-[var(--voc-border)] bg-[var(--voc-panel-muted)] px-3 py-2 text-sm text-[var(--voc-text)] placeholder:text-[var(--voc-text-soft)]"
           />
         </div>
@@ -155,7 +155,7 @@ function SessionConfigPanel({
           disabled={disabled}
           className="w-full rounded-xl bg-[var(--voc-accent)] px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          Start Session
+          Bắt đầu phiên
         </button>
       </div>
     </div>
@@ -215,10 +215,10 @@ export default function AISpeakingPage() {
       const audio = new Audio(`data:${mimeType || 'audio/wav'};base64,${audioBase64}`)
       assistantAudioRef.current = audio
       void audio.play().catch(() => {
-        setError('AI audio is ready, but the browser blocked autoplay. Tap the page and try again.')
+        setError('Âm thanh AI đã sẵn sàng, nhưng trình duyệt đã chặn tự phát. Hãy chạm vào trang và thử lại.')
       })
     } catch {
-      setError('Could not play AI audio response.')
+      setError('Không thể phát phản hồi âm thanh từ AI.')
     }
   }, [])
 
@@ -239,14 +239,14 @@ export default function AISpeakingPage() {
       markReceiving()
       setRole('thinking')
     } catch {
-      setError('Could not send recorded audio to speech service.')
+      setError('Không thể gửi âm thanh đã ghi đến dịch vụ nói.')
       setRole('idle')
     }
   }, [markReceiving])
 
   const startRecording = useCallback(async () => {
     if (wsRef.current?.readyState !== WebSocket.OPEN) {
-      setError('WebSocket not connected. Please refresh the page.')
+      setError('WebSocket chưa kết nối. Vui lòng tải lại trang.')
       return
     }
     if (recordingRef.current) return
@@ -272,7 +272,7 @@ export default function AISpeakingPage() {
 
       recorder.addEventListener('error', (e: Event) => {
         const errorEvent = e as ErrorEvent
-        setError('Recording error: ' + (errorEvent.message || 'unknown'))
+        setError('Lỗi ghi âm: ' + (errorEvent.message || 'không xác định'))
         recordingRef.current = false
         setRole('idle')
       })
@@ -285,19 +285,19 @@ export default function AISpeakingPage() {
       if (err instanceof Error) {
         switch (err.name) {
           case 'NotAllowedError':
-            setError('Microphone access denied. Please allow microphone in browser settings.')
+            setError('Quyền truy cập micro bị từ chối. Vui lòng cho phép micro trong cài đặt trình duyệt.')
             break
           case 'NotFoundError':
-            setError('No microphone found on this device.')
+            setError('Không tìm thấy micro trên thiết bị này.')
             break
           case 'SecurityError':
-            setError('HTTPS required for microphone access (except localhost).')
+            setError('Cần HTTPS để truy cập micro (trừ localhost).')
             break
           default:
-            setError(`Microphone access failed: ${err.message}`)
+            setError(`Truy cập micro thất bại: ${err.message}`)
         }
       } else {
-        setError('Microphone access failed: unknown error')
+        setError('Truy cập micro thất bại: lỗi không xác định')
       }
 
       setRole('idle')
@@ -430,14 +430,14 @@ export default function AISpeakingPage() {
       }
 
       if (payload.type === 'error') {
-        setError(payload.message || 'Speech service error.')
+        setError(payload.message || 'Lỗi dịch vụ nói.')
         assistantFinalRef.current = true
         setRole('idle')
       }
     }
 
     socket.onerror = () => {
-      setError('Speech service connection failed.')
+      setError('Kết nối đến dịch vụ nói thất bại.')
       setRole('idle')
     }
 
@@ -534,10 +534,10 @@ export default function AISpeakingPage() {
           <RoleBadge role={role} />
           <p className="mt-2 text-sm font-semibold text-[var(--voc-text-soft)]">
             {role === 'connecting'
-              ? 'Connecting to speech service...'
+              ? 'Đang kết nối đến dịch vụ nói...'
               : sessionConfig
-                ? 'Tap the orb to speak freely.'
-                : 'Configure and start a session to begin.'}
+                ? 'Chạm vào quả cầu để nói tự do.'
+                : 'Cấu hình và bắt đầu một phiên để khởi động.'}
           </p>
         </div>
 
@@ -549,7 +549,7 @@ export default function AISpeakingPage() {
               disabled={!sessionId || role === 'connecting'}
               className={`inline-flex h-56 w-56 items-center justify-center rounded-full border-4 bg-white shadow-[0_22px_60px_rgba(145,34,54,0.12)] transition-transform duration-300 hover:-translate-y-1 disabled:cursor-not-allowed disabled:opacity-55 ${receivingAudio ? 'animate-[scale-breath_1.4s_ease-in-out_infinite]' : ''}`}
               style={{ borderColor: 'var(--voc-border)' }}
-              aria-label={role === 'listening' ? 'Stop recording' : 'Start recording'}
+              aria-label={role === 'listening' ? 'Dừng ghi âm' : 'Bắt đầu ghi âm'}
             >
               <span
                 className={`absolute inset-0 rounded-full transition-opacity duration-300 ${
@@ -584,7 +584,7 @@ export default function AISpeakingPage() {
         {role === 'connecting' && (
           <div className="flex items-center gap-2 text-[var(--voc-text-soft)]">
             <Loader2 className="h-5 w-5 animate-spin" />
-            <span className="text-sm">Establishing connection...</span>
+            <span className="text-sm">Đang thiết lập kết nối...</span>
           </div>
         )}
 
@@ -600,9 +600,9 @@ export default function AISpeakingPage() {
 
   return (
     <MainLayout
-      eyebrow="Speaking"
-      title="AI Speaking Partner"
-      description="Talk naturally: tap the orb to speak and have a continuous conversation."
+      eyebrow="Nói"
+      title="Bạn đồng hành Speaking AI"
+      description="Nói tự nhiên: chạm vào quả cầu để trò chuyện liên tục."
       hero={hero}
       actionSlot={
         sessionConfig && (
@@ -613,7 +613,7 @@ export default function AISpeakingPage() {
               className="inline-flex items-center gap-2 rounded-2xl border border-[var(--voc-border)] px-4 py-2.5 text-sm font-semibold text-[var(--voc-text)] hover:-translate-y-0.5"
             >
               <RefreshCcw size={15} />
-              Reset
+              Đặt lại
             </button>
             <button
               type="button"
@@ -621,7 +621,7 @@ export default function AISpeakingPage() {
               className="inline-flex items-center gap-2 rounded-2xl border border-[var(--voc-border)] px-4 py-2.5 text-sm font-semibold text-[var(--voc-text)] hover:-translate-y-0.5"
             >
               <RotateCcw size={15} />
-              Close
+              Đóng
             </button>
           </div>
         )
@@ -638,12 +638,12 @@ export default function AISpeakingPage() {
       ) : (
         <div className="grid gap-6 md:grid-cols-2">
           <section className="rounded-[32px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-6 shadow-[0_18px_50px_var(--voc-shadow-soft)] sm:p-7">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--voc-accent)]/70">Coach</p>
-            <p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-[var(--voc-text)]">{assistant || 'Starting...'}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--voc-accent)]/70">Người hướng dẫn</p>
+            <p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-[var(--voc-text)]">{assistant || 'Đang khởi động...'}</p>
           </section>
           <section className="rounded-[32px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-6 shadow-[0_18px_50px_var(--voc-shadow-soft)] sm:p-7">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--voc-accent)]/70">You</p>
-            <p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-[var(--voc-text)]">{transcript || 'Speak to see your words here.'}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--voc-accent)]/70">Bạn</p>
+            <p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-[var(--voc-text)]">{transcript || 'Nói để thấy lời của bạn ở đây.'}</p>
           </section>
         </div>
       )}

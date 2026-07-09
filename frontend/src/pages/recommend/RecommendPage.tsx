@@ -12,7 +12,7 @@ export default function RecommendPage() {
         const resp = await recommendationApi.recommend(1, 10)
         setItems(resp.items || [])
       } catch (e) {
-        // ignore
+        // bỏ qua
       } finally {
         setLoading(false)
       }
@@ -21,14 +21,14 @@ export default function RecommendPage() {
 
   return (
     <div style={{ padding: 20 }}>
-      <h2>Recommended Words</h2>
+      <h2>Từ vựng gợi ý</h2>
       {loading ? (
-        <div>Loading...</div>
+        <div>Đang tải...</div>
       ) : (
         <ul>
           {items.map((it) => (
             <li key={it.word_id}>
-              Word ID: {it.word_id} — score: {it.score.toFixed(3)}
+              Mã từ: {it.word_id} - điểm: {it.score.toFixed(3)}
             </li>
           ))}
         </ul>

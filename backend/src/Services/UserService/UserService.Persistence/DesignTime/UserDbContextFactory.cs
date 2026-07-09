@@ -8,8 +8,8 @@ public sealed class UserDbContextFactory : IDesignTimeDbContextFactory<UserDbCon
     public UserDbContext CreateDbContext(string[] args)
     {
         var optionsBuilder = new DbContextOptionsBuilder<UserDbContext>();
-        var connectionString = "Server=localhost;Port=3308;Database=voc_user;User=voc_user;Password=ChangeMe123!;";
-        optionsBuilder.UseMySql(connectionString, ServerVersion.Parse("10.11.0-mysql"));
+        var connectionString = "Server=TANTRAN\\SQLEXPRESS;Database=voc_user;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=True";
+        optionsBuilder.UseSqlServer(connectionString);
         return new UserDbContext(optionsBuilder.Options);
     }
 }

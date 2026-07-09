@@ -1,7 +1,5 @@
 import React from 'react'
-import type {
-  ChartOptions,
-} from 'chart.js'
+import type { ChartOptions } from 'chart.js'
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -15,24 +13,29 @@ import {
 } from 'chart.js'
 import { Line, Bar } from 'react-chartjs-2'
 
-ChartJS.register(
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  BarElement,
-  Title,
-  Tooltip,
-  Legend
-)
+ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, BarElement, Title, Tooltip, Legend)
 
 type Stats = any
 type Streaks = any
-type Mastery = { averageMastery: number; timeseries?: Array<{ date: string; avgMastery: number }>} | null
+type Mastery = { averageMastery: number; timeseries?: Array<{ date: string; avgMastery: number }> } | null
 
-export default function AnalyticsCharts({ stats, streaks, mastery }: { stats: Stats; streaks: Streaks; mastery: Mastery }) {
-  const timeseries = (mastery?.timeseries || []).map((t: any) => ({ date: new Date(t.date).toLocaleDateString(), value: t.avgMastery }))
-  const barData = (stats?.daily || []).map((d: any) => ({ date: new Date(d.date).toLocaleDateString(), count: d.count }))
+export default function AnalyticsCharts({
+  stats,
+  streaks,
+  mastery,
+}: {
+  stats: Stats
+  streaks: Streaks
+  mastery: Mastery
+}) {
+  const timeseries = (mastery?.timeseries || []).map((t: any) => ({
+    date: new Date(t.date).toLocaleDateString(),
+    value: t.avgMastery,
+  }))
+  const barData = (stats?.daily || []).map((d: any) => ({
+    date: new Date(d.date).toLocaleDateString(),
+    count: d.count,
+  }))
   const gaugeValue = mastery ? Math.round((mastery.averageMastery || 0) * 100) : 0
 
   const cardStyle: React.CSSProperties = {
@@ -84,16 +87,17 @@ export default function AnalyticsCharts({ stats, streaks, mastery }: { stats: St
   return (
     <div style={{ display: 'grid', gap: 18 }}>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 220px', gap: 18 }}>
-        {/* Bar Chart Card */}
         <div style={cardStyle}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
             <div>
-              <div style={{ fontSize: 12, textTransform: 'uppercase', color: '#C51E3A', fontWeight: 700 }}>Overview</div>
-              <div style={{ fontSize: 20, fontWeight: 800, marginTop: 6 }}>Study Progress</div>
+              <div style={{ fontSize: 12, textTransform: 'uppercase', color: '#C51E3A', fontWeight: 700 }}>
+                Tổng quan
+              </div>
+              <div style={{ fontSize: 20, fontWeight: 800, marginTop: 6 }}>Tiến độ học</div>
             </div>
             <div style={{ textAlign: 'right' }}>
               <div style={{ fontSize: 28, fontWeight: 800, color: '#C51E3A' }}>{stats?.totalStudySessions ?? 0}</div>
-              <div style={{ fontSize: 12, color: '#666' }}>Study days</div>
+              <div style={{ fontSize: 12, color: '#666' }}>Ngày học</div>
             </div>
           </div>
 
@@ -104,7 +108,7 @@ export default function AnalyticsCharts({ stats, streaks, mastery }: { stats: St
                   labels: barData.map((d: any) => d.date),
                   datasets: [
                     {
-                      label: 'Sessions',
+                      label: 'Phiên',
                       data: barData.map((d: any) => d.count),
                       backgroundColor: '#C51E3A',
                       borderColor: '#C51E3A',
@@ -117,46 +121,49 @@ export default function AnalyticsCharts({ stats, streaks, mastery }: { stats: St
               />
             ) : (
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: '#999' }}>
-                No data yet
+                Chưa có dữ liệu
               </div>
             )}
           </div>
         </div>
 
-        {/* Gauge Card */}
         <div style={cardStyle}>
-          <div style={{ fontSize: 12, textTransform: 'uppercase', color: '#C51E3A', fontWeight: 700 }}>Mastery</div>
+          <div style={{ fontSize: 12, textTransform: 'uppercase', color: '#C51E3A', fontWeight: 700 }}>
+            Mức độ thành thạo
+          </div>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 180, marginTop: 12 }}>
             <div style={{ textAlign: 'center' }}>
               <div style={{ fontSize: 48, fontWeight: 800, color: '#C51E3A' }}>{gaugeValue}%</div>
-              <div style={{ fontSize: 12, color: '#666', marginTop: 8 }}>Average score</div>
+              <div style={{ fontSize: 12, color: '#666', marginTop: 8 }}>Điểm trung bình</div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Streaks Card */}
       <div style={cardStyle}>
-        <div style={{ fontSize: 12, textTransform: 'uppercase', color: '#C51E3A', fontWeight: 700 }}>Streaks</div>
+        <div style={{ fontSize: 12, textTransform: 'uppercase', color: '#C51E3A', fontWeight: 700 }}>Chuỗi ngày</div>
         <div style={{ display: 'flex', gap: 12, marginTop: 12 }}>
           <div style={{ flex: 1, textAlign: 'center', padding: 16, background: '#f9f9f9', borderRadius: 12 }}>
             <div style={{ fontSize: 32, fontWeight: 800, color: '#C51E3A' }}>{streaks?.currentStreak ?? 0}</div>
-            <div style={{ fontSize: 12, color: '#666', marginTop: 6 }}>Current streak</div>
+            <div style={{ fontSize: 12, color: '#666', marginTop: 6 }}>Chuỗi hiện tại</div>
           </div>
           <div style={{ flex: 1, textAlign: 'center', padding: 16, background: '#f9f9f9', borderRadius: 12 }}>
             <div style={{ fontSize: 32, fontWeight: 800, color: '#111' }}>{streaks?.longestStreak ?? 0}</div>
-            <div style={{ fontSize: 12, color: '#666', marginTop: 6 }}>Longest streak</div>
+            <div style={{ fontSize: 12, color: '#666', marginTop: 6 }}>Chuỗi dài nhất</div>
           </div>
         </div>
-        <div style={{ marginTop: 14, fontSize: 13, color: '#444' }}>Keep practising daily to increase your streak and mastery — small, consistent steps win.</div>
+        <div style={{ marginTop: 14, fontSize: 13, color: '#444' }}>
+          Hãy luyện tập mỗi ngày để tăng chuỗi học và mức độ thành thạo của bạn. Những bước nhỏ nhưng đều đặn sẽ tạo ra khác biệt.
+        </div>
       </div>
 
-      {/* Line Chart Card */}
       <div style={cardStyle}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div>
-            <div style={{ fontSize: 12, textTransform: 'uppercase', color: '#C51E3A', fontWeight: 700 }}>Mastery over time</div>
-            <div style={{ fontSize: 18, fontWeight: 800, marginTop: 6 }}>Progress chart</div>
+            <div style={{ fontSize: 12, textTransform: 'uppercase', color: '#C51E3A', fontWeight: 700 }}>
+              Thành thạo theo thời gian
+            </div>
+            <div style={{ fontSize: 18, fontWeight: 800, marginTop: 6 }}>Biểu đồ tiến độ</div>
           </div>
         </div>
 
@@ -167,7 +174,7 @@ export default function AnalyticsCharts({ stats, streaks, mastery }: { stats: St
                 labels: timeseries.map((t: any) => t.date),
                 datasets: [
                   {
-                    label: 'Average Mastery',
+                    label: 'Mức độ thành thạo trung bình',
                     data: timeseries.map((t: any) => Math.round(t.value * 100)),
                     borderColor: '#C51E3A',
                     backgroundColor: 'rgba(197, 30, 58, 0.1)',
@@ -190,9 +197,7 @@ export default function AnalyticsCharts({ stats, streaks, mastery }: { stats: St
                   tooltip: {
                     ...chartOptions.plugins?.tooltip,
                     callbacks: {
-                      label: (context: any) => {
-                        return `${context.parsed.y}%`
-                      },
+                      label: (context: any) => `${context.parsed.y}%`,
                     },
                   },
                 },
@@ -212,7 +217,7 @@ export default function AnalyticsCharts({ stats, streaks, mastery }: { stats: St
             />
           ) : (
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: '#999' }}>
-              No mastery data yet
+              Chưa có dữ liệu thành thạo
             </div>
           )}
         </div>

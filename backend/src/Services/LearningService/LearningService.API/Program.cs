@@ -17,12 +17,12 @@ builder.Services.AddDbContext<LearningDbContext>(options =>
     var connectionString = builder.Configuration.GetConnectionString("LearningDatabase");
     if (string.IsNullOrWhiteSpace(connectionString))
     {
-        connectionString = "Server=localhost;Port=3309;Database=voc_learning;User=voc_user;Password=ChangeMe123!;";
+        connectionString = "Server=TANTRAN\\SQLEXPRESS;Database=voc_learning;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=True";
     }
 
-    options.UseMySql(connectionString, ServerVersion.Parse("10.11.0-mysql"), mySqlOptions =>
+    options.UseSqlServer(connectionString, sqlServerOptions =>
     {
-        mySqlOptions.EnableRetryOnFailure();
+        sqlServerOptions.EnableRetryOnFailure();
     });
 });
 
@@ -56,6 +56,7 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddHealthChecks();
+builder.Services.AddMemoryCache();
 
 builder.Services.AddCors(options =>
 {
@@ -107,7 +108,9 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<LearningDbContext>();
-    dbContext.Database.Migrate();
+    // EnsureCreated() creates tables only if they don't exist.
+    // Run database\mssql\init.sql first to create databases and tables.
+    dbContext.Database.EnsureCreated();
 }
 
 if (app.Environment.IsDevelopment())

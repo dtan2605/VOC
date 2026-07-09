@@ -4,7 +4,10 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Configuration.AddEnvironmentVariables();
 builder.Services.AddOpenApi();
-builder.Services.AddHttpClient("gateway-proxy");
+builder.Services.AddHttpClient("gateway-proxy", client =>
+{
+    client.Timeout = TimeSpan.FromMinutes(10);
+});
 
 builder.Services.AddCors(options =>
 {
@@ -68,6 +71,30 @@ app.MapMethods("/api/bands/{**catchAll}", new[] { "GET", "POST", "PUT", "PATCH",
     (HttpContext context, IHttpClientFactory httpClientFactory, IConfiguration configuration) =>
         ProxyRequest(context, httpClientFactory, configuration, "Gateway:Routes:VocabularyService"));
 
+app.MapMethods("/api/grammar/tenses", new[] { "GET" },
+    (HttpContext context, IHttpClientFactory httpClientFactory, IConfiguration configuration) =>
+        ProxyRequest(context, httpClientFactory, configuration, "Gateway:Routes:GrammarService"));
+
+app.MapMethods("/api/grammar/generate-question", new[] { "POST" },
+    (HttpContext context, IHttpClientFactory httpClientFactory, IConfiguration configuration) =>
+        ProxyRequest(context, httpClientFactory, configuration, "Gateway:Routes:GrammarAiService"));
+
+app.MapMethods("/api/grammar/generate-batch", new[] { "POST" },
+    (HttpContext context, IHttpClientFactory httpClientFactory, IConfiguration configuration) =>
+        ProxyRequest(context, httpClientFactory, configuration, "Gateway:Routes:GrammarService"));
+
+app.MapMethods("/api/grammar/check", new[] { "POST" },
+    (HttpContext context, IHttpClientFactory httpClientFactory, IConfiguration configuration) =>
+        ProxyRequest(context, httpClientFactory, configuration, "Gateway:Routes:GrammarService"));
+
+app.MapMethods("/api/grammar-bands/{**catchAll}", new[] { "GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS" },
+    (HttpContext context, IHttpClientFactory httpClientFactory, IConfiguration configuration) =>
+        ProxyRequest(context, httpClientFactory, configuration, "Gateway:Routes:GrammarService"));
+
+app.MapMethods("/api/grammar/{**catchAll}", new[] { "GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS" },
+    (HttpContext context, IHttpClientFactory httpClientFactory, IConfiguration configuration) =>
+        ProxyRequest(context, httpClientFactory, configuration, "Gateway:Routes:GrammarService"));
+
 app.MapMethods("/api/learning/{**catchAll}", new[] { "GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS" },
     (HttpContext context, IHttpClientFactory httpClientFactory, IConfiguration configuration) =>
         ProxyRequest(context, httpClientFactory, configuration, "Gateway:Routes:LearningService"));
@@ -100,39 +127,72 @@ static async Task ProxyRequest(
     }
 
     var targetUri = BuildTargetUri(downstreamBase, context.Request);
-    using var requestMessage = new HttpRequestMessage(new HttpMethod(context.Request.Method), targetUri);
+    var httpClient = httpClientFactory.CreateClient("gateway-proxy");
 
-    CopyHeaders(context, requestMessage);
-
-    if (context.Request.ContentLength > 0 || context.Request.Headers.ContainsKey("Transfer-Encoding"))
+    // Buffer the request body so retries can create new content
+    byte[]? bodyBytes = null;
+    using (var ms = new MemoryStream())
     {
-        requestMessage.Content = new StreamContent(context.Request.Body);
-        if (!string.IsNullOrWhiteSpace(context.Request.ContentType))
+        await context.Request.Body.CopyToAsync(ms);
+        if (ms.Length > 0)
         {
-            requestMessage.Content.Headers.ContentType = MediaTypeHeaderValue.Parse(context.Request.ContentType);
+            bodyBytes = ms.ToArray();
         }
     }
 
-    var httpClient = httpClientFactory.CreateClient("gateway-proxy");
-    using var responseMessage = await httpClient.SendAsync(
-        requestMessage,
-        HttpCompletionOption.ResponseHeadersRead,
-        context.RequestAborted);
-
-    context.Response.StatusCode = (int)responseMessage.StatusCode;
-
-    foreach (var header in responseMessage.Headers)
+    for (var attempt = 1; attempt <= 5; attempt++)
     {
-        context.Response.Headers[header.Key] = header.Value.ToArray();
-    }
+        using var requestMessage = new HttpRequestMessage(new HttpMethod(context.Request.Method), targetUri);
 
-    foreach (var header in responseMessage.Content.Headers)
-    {
-        context.Response.Headers[header.Key] = header.Value.ToArray();
-    }
+        // Set content BEFORE copying headers so content-type goes to the right place
+        if (bodyBytes != null)
+        {
+            requestMessage.Content = new ByteArrayContent(bodyBytes);
+            if (!string.IsNullOrWhiteSpace(context.Request.ContentType))
+            {
+                requestMessage.Content.Headers.ContentType = MediaTypeHeaderValue.Parse(context.Request.ContentType);
+            }
+        }
 
-    context.Response.Headers.Remove("transfer-encoding");
-    await responseMessage.Content.CopyToAsync(context.Response.Body);
+        CopyHeaders(context, requestMessage);
+
+        try
+        {
+            using var responseMessage = await httpClient.SendAsync(
+                requestMessage,
+                HttpCompletionOption.ResponseHeadersRead,
+                context.RequestAborted);
+
+            context.Response.StatusCode = (int)responseMessage.StatusCode;
+
+            foreach (var header in responseMessage.Headers)
+            {
+                context.Response.Headers[header.Key] = header.Value.ToArray();
+            }
+
+            foreach (var header in responseMessage.Content.Headers)
+            {
+                context.Response.Headers[header.Key] = header.Value.ToArray();
+            }
+
+            context.Response.Headers.Remove("transfer-encoding");
+            await responseMessage.Content.CopyToAsync(context.Response.Body);
+            return;
+        }
+        catch (Exception ex) when (attempt < 5)
+        {
+            await Task.Delay(2000 * attempt, context.RequestAborted);
+        }
+        catch (Exception ex)
+        {
+            context.Response.StatusCode = StatusCodes.Status502BadGateway;
+            await context.Response.WriteAsJsonAsync(new
+            {
+                message = $"Cannot reach {routeKey.Replace("Gateway:Routes:", "").Replace("Service", " service")}. The service may be starting up or unavailable.",
+                detail = ex.Message
+            });
+        }
+    }
 }
 
 static string BuildTargetUri(string downstreamBase, HttpRequest request)
@@ -145,9 +205,14 @@ static string BuildTargetUri(string downstreamBase, HttpRequest request)
 
 static void CopyHeaders(HttpContext context, HttpRequestMessage requestMessage)
 {
+    HashSet<string> skippedHeaders = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Host", "Content-Length", "Content-Type", "Transfer-Encoding"
+    };
+
     foreach (var header in context.Request.Headers)
     {
-        if (string.Equals(header.Key, "Host", StringComparison.OrdinalIgnoreCase))
+        if (skippedHeaders.Contains(header.Key))
         {
             continue;
         }

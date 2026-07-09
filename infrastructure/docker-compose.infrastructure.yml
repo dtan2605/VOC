@@ -20,17 +20,7 @@ services:
     volumes:
       - ./rabbitmq/data:/var/lib/rabbitmq
 
-  mysql:
-    image: mysql:8
-    container_name: vocab-mysql
-    environment:
-      MYSQL_ROOT_PASSWORD: password
-      MYSQL_DATABASE: english_vocab
-    ports:
-      - "3308:3306"
-    volumes:
-      - ./mysql/data:/var/lib/mysql
-      - ./mysql/init:/docker-entrypoint-initdb.d
+  # MSSQL is running externally on TANTRAN\SQLEXPRESS (Windows Authentication)
 
   minio:
     image: minio/minio

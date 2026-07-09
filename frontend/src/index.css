@@ -54,6 +54,25 @@
   --voc-shadow-soft: rgba(92, 27, 22, 0.07);
 }
 
+:root[data-voc-theme='dark'] {
+  color-scheme: dark;
+  --voc-accent: #ff6b81;
+  --voc-accent-strong: #ff3d62;
+  --voc-accent-bright: #ff8da0;
+  --voc-accent-soft: rgba(255, 107, 129, 0.16);
+  --voc-app-bg: radial-gradient(circle at top, #18111a 0%, #0b0f19 45%, #070b12 100%);
+  --voc-sidebar-bg: linear-gradient(180deg, #121727 0%, #0a0f18 100%);
+  --voc-topbar-bg: rgba(10, 14, 24, 0.92);
+  --voc-hero-bg: linear-gradient(135deg, rgba(22, 26, 39, 0.98) 0%, rgba(14, 17, 29, 0.96) 100%);
+  --voc-panel: rgba(16, 20, 31, 0.9);
+  --voc-panel-muted: rgba(24, 29, 42, 0.86);
+  --voc-surface-strong: #1c2233;
+  --voc-border: rgba(255, 255, 255, 0.08);
+  --voc-text: #f4f6fb;
+  --voc-text-soft: #a8afc0;
+  --voc-shadow-soft: rgba(0, 0, 0, 0.28);
+}
+
 @layer base {
   *, *::before, *::after {
     box-sizing: border-box;
@@ -68,6 +87,10 @@
     background: var(--voc-app-bg);
   }
 
+  :root[data-voc-theme='dark'] body {
+    background: var(--voc-app-bg);
+  }
+
   #root {
     width: 100%;
     min-height: 100svh;
@@ -78,6 +101,22 @@
   textarea,
   select {
     font: inherit;
+  }
+
+  :root[data-voc-theme='dark'] .bg-white,
+  :root[data-voc-theme='dark'] [class*='bg-white/'] {
+    background-color: var(--voc-panel) !important;
+    color: var(--voc-text) !important;
+  }
+
+  :root[data-voc-theme='dark'] .text-black,
+  :root[data-voc-theme='dark'] [class*='text-black'] {
+    color: var(--voc-text) !important;
+  }
+
+  :root[data-voc-theme='dark'] .border-gray-200,
+  :root[data-voc-theme='dark'] .border-gray-300 {
+    border-color: var(--voc-border) !important;
   }
 }
 

@@ -11,6 +11,8 @@ public class GrammarExercise : BaseEntity
 
     public string Question { get; set; } = string.Empty;
 
+    public string Hint { get; set; } = string.Empty;
+
     public string Explanation { get; set; } = string.Empty;
 
     public int Difficulty { get; set; }

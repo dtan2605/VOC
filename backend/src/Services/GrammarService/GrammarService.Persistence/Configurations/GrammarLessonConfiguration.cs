@@ -19,7 +19,7 @@ public class GrammarLessonConfiguration
             .IsRequired();
 
         builder.Property(x => x.Theory)
-            .HasColumnType("longtext");
+            .HasColumnType("nvarchar(max)");
 
         builder.Property(x => x.Formula)
             .HasMaxLength(500);

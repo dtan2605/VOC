@@ -1,4 +1,4 @@
-export type LearningDirection = 'English_to_Vietnamese' | 'Vietnamese_to_English'
+export type LearningDirection = 'en_to_vi' | 'vi_to_en'
 
 export interface LearningVocabularyCard {
   vocabularyId: number
@@ -16,6 +16,9 @@ export interface LearningVocabularyCard {
   masteryScore: number
   reviewedInSession: boolean
   sessionResult?: string | null
+  userAnswer?: string | null
+  expectedAnswer?: string | null
+  reviewFeedback?: string | null
   promptText: string
   promptLabel: string
   answerPlaceholder: string

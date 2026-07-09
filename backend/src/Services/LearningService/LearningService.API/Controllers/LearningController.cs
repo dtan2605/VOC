@@ -9,6 +9,7 @@ using LearningService.Persistence.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace LearningService.API.Controllers;
 
@@ -18,13 +19,19 @@ namespace LearningService.API.Controllers;
 public sealed class LearningController : ControllerBase
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+    private static readonly TimeSpan VocabularyCacheDuration = TimeSpan.FromMinutes(30);
+    private static readonly TimeSpan TopicsCacheDuration = TimeSpan.FromMinutes(30);
+    private const string VocabularyCacheKey = "learning:vocabulary-library";
+    private const string TopicsCacheKey = "learning:topics";
     private readonly LearningDbContext _dbContext;
     private readonly IHttpClientFactory _httpClientFactory;
+    private readonly IMemoryCache _cache;
 
-    public LearningController(LearningDbContext dbContext, IHttpClientFactory httpClientFactory)
+    public LearningController(LearningDbContext dbContext, IHttpClientFactory httpClientFactory, IMemoryCache cache)
     {
         _dbContext = dbContext;
         _httpClientFactory = httpClientFactory;
+        _cache = cache;
     }
 
     [HttpPost("sessions")]
@@ -473,6 +480,9 @@ public sealed class LearningController : ControllerBase
             MasteryScore = Math.Round(mastery?.Score ?? 0, 1),
             ReviewedInSession = review is not null,
             SessionResult = review?.Result,
+            UserAnswer = review?.UserAnswer,
+            ExpectedAnswer = review?.ExpectedAnswer,
+            ReviewFeedback = review is null ? null : BuildReviewFeedback(review, direction),
             PromptText = GetPromptText(vocabulary, direction),
             PromptLabel = GetPromptLabel(direction),
             AnswerPlaceholder = GetAnswerPlaceholder(direction)
@@ -621,6 +631,20 @@ public sealed class LearningController : ControllerBase
         return direction == "vi_to_en" ? "Type the English word" : "Type the Vietnamese meaning";
     }
 
+    private static string BuildReviewFeedback(ReviewHistoryEntity review, string direction)
+    {
+        if (review.IsCorrect)
+        {
+            return "Bạn đã nhập đúng đáp án mong đợi.";
+        }
+
+        var reason = direction == "vi_to_en"
+            ? "Bạn cần nhập chính xác từ tiếng Anh, kể cả chính tả và dạng từ."
+            : "Bạn cần nhập đúng nghĩa tiếng Việt tương ứng với từ đã cho.";
+
+        return $"{reason} So sánh với đáp án đúng để thấy phần khác biệt.";
+    }
+
     private static int CalculateStudyStreak(IEnumerable<DateTime> reviewedAtUtc)
     {
         var distinctDays = reviewedAtUtc
@@ -688,45 +712,63 @@ public sealed class LearningController : ControllerBase
 
     private async Task<List<VocabularyListItem>> GetVocabularyLibraryAsync()
     {
-        var client = CreateVocabularyClient();
-        var items = new List<VocabularyListItem>();
-        var page = 1;
-        int totalPages;
-
-        do
+        return await _cache.GetOrCreateAsync(VocabularyCacheKey, async entry =>
         {
-            using var response = await client.GetAsync($"/api/vocabulary?page={page}&pageSize=100");
-            response.EnsureSuccessStatusCode();
-            await using var stream = await response.Content.ReadAsStreamAsync();
-            var pageResult = await JsonSerializer.DeserializeAsync<PagedVocabularyResponse>(stream, JsonOptions)
-                ?? new PagedVocabularyResponse();
+            entry.AbsoluteExpirationRelativeToNow = VocabularyCacheDuration;
 
-            items.AddRange(pageResult.Items.Select(MapVocabulary));
-            totalPages = Math.Max(pageResult.TotalPages, 1);
-            page += 1;
-        } while (page <= totalPages);
+            var client = CreateVocabularyClient();
+            var firstPage = await LoadVocabularyPageAsync(client, 1);
+            var items = new List<VocabularyListItem>(firstPage.Items.Select(MapVocabulary));
+            var totalPages = Math.Max(firstPage.TotalPages, 1);
 
-        var topics = await GetTopicsAsync(client);
-        foreach (var item in items)
-        {
-            if (topics.TryGetValue(item.TopicId, out var topic))
+            if (totalPages > 1)
             {
-                item.TopicColorHex = topic.ColorHex;
-            }
-        }
+                var pageTasks = Enumerable.Range(2, totalPages - 1)
+                    .Select(async page => (Page: page, Result: await LoadVocabularyPageAsync(client, page)));
 
-        return items;
+                var pageResults = await Task.WhenAll(pageTasks);
+                foreach (var pageResult in pageResults.OrderBy(x => x.Page))
+                {
+                    items.AddRange(pageResult.Result.Items.Select(MapVocabulary));
+                }
+            }
+
+            var topics = await GetTopicsAsync(client);
+            foreach (var item in items)
+            {
+                if (topics.TryGetValue(item.TopicId, out var topic))
+                {
+                    item.TopicColorHex = topic.ColorHex;
+                }
+            }
+
+            return items;
+        }) ?? new List<VocabularyListItem>();
     }
 
     private async Task<Dictionary<int, TopicLookupDto>> GetTopicsAsync(HttpClient client)
     {
-        using var response = await client.GetAsync("/api/topics?page=1&pageSize=100");
+        return await _cache.GetOrCreateAsync(TopicsCacheKey, async entry =>
+        {
+            entry.AbsoluteExpirationRelativeToNow = TopicsCacheDuration;
+
+            using var response = await client.GetAsync("/api/topics?page=1&pageSize=100");
+            response.EnsureSuccessStatusCode();
+            await using var stream = await response.Content.ReadAsStreamAsync();
+            var pageResult = await JsonSerializer.DeserializeAsync<PagedTopicResponse>(stream, JsonOptions)
+                ?? new PagedTopicResponse();
+
+            return pageResult.Items.ToDictionary(x => x.Id);
+        }) ?? new Dictionary<int, TopicLookupDto>();
+    }
+
+    private async Task<PagedVocabularyResponse> LoadVocabularyPageAsync(HttpClient client, int page)
+    {
+        using var response = await client.GetAsync($"/api/vocabulary?page={page}&pageSize=100");
         response.EnsureSuccessStatusCode();
         await using var stream = await response.Content.ReadAsStreamAsync();
-        var pageResult = await JsonSerializer.DeserializeAsync<PagedTopicResponse>(stream, JsonOptions)
-            ?? new PagedTopicResponse();
-
-        return pageResult.Items.ToDictionary(x => x.Id);
+        return await JsonSerializer.DeserializeAsync<PagedVocabularyResponse>(stream, JsonOptions)
+            ?? new PagedVocabularyResponse();
     }
 
     private HttpClient CreateVocabularyClient()

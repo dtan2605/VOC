@@ -22,12 +22,16 @@ public sealed class VocabularyAiService : IVocabularyAiService
             throw new InvalidOperationException("Word is required for AI suggestion.");
         }
 
+        var translationClient = _httpClientFactory.CreateClient("translation-service");
+        var englishWord = await NormalizeInputToEnglishAsync(translationClient, normalizedWord, cancellationToken);
+        var inputLanguage = IsLikelyVietnamese(normalizedWord) ? "vi" : "en";
+
         // If GEMINI is configured, prefer it for richer suggestions
         var geminiKey = Environment.GetEnvironmentVariable("GEMINI_API_KEY");
         var geminiModel = Environment.GetEnvironmentVariable("GEMINI_MODEL") ?? "models/gemini-2.5-flash-lite";
         if (!string.IsNullOrWhiteSpace(geminiKey))
         {
-            var gemini = await CallGeminiAsync(normalizedWord, geminiKey, geminiModel, cancellationToken);
+            var gemini = await CallGeminiAsync(normalizedWord, englishWord, inputLanguage, geminiKey, geminiModel, cancellationToken);
             if (gemini is not null)
             {
                 return gemini;
@@ -35,18 +39,17 @@ public sealed class VocabularyAiService : IVocabularyAiService
         }
 
         var nlpClient = _httpClientFactory.CreateClient("nlp-service");
-        var translationClient = _httpClientFactory.CreateClient("translation-service");
 
-        var nlpPayload = await AnalyzeWordAsync(nlpClient, normalizedWord, cancellationToken);
+        var nlpPayload = await AnalyzeWordAsync(nlpClient, englishWord, cancellationToken);
         var providerNotes = new List<string> { "spaCy en_core_web_sm", "WordNet", "eng-to-ipa" };
-        var translatedWord = await TryTranslateAsync(translationClient, normalizedWord, "en", "vi", cancellationToken);
-        if (!string.Equals(translatedWord, normalizedWord, StringComparison.OrdinalIgnoreCase))
+        var translatedWord = await TryTranslateAsync(translationClient, englishWord, "en", "vi", cancellationToken);
+        if (!string.Equals(translatedWord, englishWord, StringComparison.OrdinalIgnoreCase))
         {
             providerNotes.Add("Argos Translate");
         }
 
         var meaning = BuildMeaning(
-            normalizedWord,
+            englishWord,
             nlpPayload.VietnameseMeanings,
             translatedWord,
             nlpPayload.EnglishDefinition,
@@ -54,7 +57,7 @@ public sealed class VocabularyAiService : IVocabularyAiService
                 ? await TryTranslateAsync(translationClient, nlpPayload.EnglishDefinition, "en", "vi", cancellationToken)
                 : string.Empty);
         var meaningCandidates = BuildMeaningCandidates(
-            normalizedWord,
+            englishWord,
             nlpPayload.VietnameseMeanings,
             translatedWord,
             nlpPayload.EnglishDefinition,
@@ -80,7 +83,7 @@ public sealed class VocabularyAiService : IVocabularyAiService
 
         return new VocabularyAiSuggestResponse
         {
-            Word = nlpPayload.Word,
+            Word = englishWord,
             Meaning = meaning,
             MeaningCandidates = meaningCandidates,
             PartOfSpeech = nlpPayload.PartOfSpeech,
@@ -99,20 +102,33 @@ public sealed class VocabularyAiService : IVocabularyAiService
                 .Take(8)
                 .ToList(),
             Examples = examples,
-            BandLevel = DetermineBandLevel(nlpPayload.Word),
-            TopicName = DetermineTopicName(nlpPayload.Word, nlpPayload.EnglishDefinition, meaning),
-            BandConfidence = CalculateBandConfidence(nlpPayload.Word),
-            TopicConfidence = CalculateTopicConfidence(nlpPayload.Word, nlpPayload.EnglishDefinition, meaning)
+            BandLevel = DetermineBandLevel(englishWord),
+            TopicName = DetermineTopicName(englishWord, nlpPayload.EnglishDefinition, meaning),
+            BandConfidence = CalculateBandConfidence(englishWord),
+            TopicConfidence = CalculateTopicConfidence(englishWord, nlpPayload.EnglishDefinition, meaning)
         };
     }
 
-    private async Task<VocabularyAiSuggestResponse?> CallGeminiAsync(string word, string apiKey, string model, CancellationToken cancellationToken)
+    private async Task<VocabularyAiSuggestResponse?> CallGeminiAsync(
+        string originalWord,
+        string englishWord,
+        string inputLanguage,
+        string apiKey,
+        string model,
+        CancellationToken cancellationToken)
     {
         try
         {
             using var client = _httpClientFactory.CreateClient();
             var url = $"https://generativelanguage.googleapis.com/v1beta2/{model}:generateText?key={apiKey}";
-            var prompt = $"Provide a JSON object with keys: bandLevel (number), topicName (short), meaning (one-sentence), pronunciation (IPA or simple), example (one short sentence). Word: {word}\\nJSON:";
+            var prompt = $"""
+                Provide a JSON object with keys: bandLevel (number), topicName (short), meaning (one-sentence), pronunciation (IPA or simple), example (one short sentence).
+                The input may be English or Vietnamese. If the input is Vietnamese, infer the best English headword and use it as the word.
+                Original input: {originalWord}
+                English headword hint: {englishWord}
+                Input language: {inputLanguage}
+                JSON:
+                """;
             var payload = new { prompt = new { text = prompt }, maxOutputTokens = 256, temperature = 0.2 };
             var resp = await client.PostAsJsonAsync(url, payload, cancellationToken);
             resp.EnsureSuccessStatusCode();
@@ -173,15 +189,15 @@ public sealed class VocabularyAiService : IVocabularyAiService
 
             return new VocabularyAiSuggestResponse
             {
-                Word = word,
+                Word = englishWord,
                 Meaning = meaning,
                 Pronunciation = pronunciation,
                 ProviderSummary = "gemini",
                 Examples = string.IsNullOrWhiteSpace(example) ? new List<UpsertExampleSentenceRequest>() : new List<UpsertExampleSentenceRequest> { new UpsertExampleSentenceRequest { EnglishText = example, VietnameseMeaning = string.Empty, DisplayOrder = 1 } },
-                BandLevel = bandLevel > 0 ? bandLevel : DetermineBandLevel(word),
-                TopicName = string.IsNullOrWhiteSpace(topicName) ? DetermineTopicName(word, string.Empty, meaning) : topicName,
-                BandConfidence = bandLevel > 0 ? 0.85 : CalculateBandConfidence(word),
-                TopicConfidence = string.IsNullOrWhiteSpace(topicName) ? CalculateTopicConfidence(word, string.Empty, meaning) : 0.8
+                BandLevel = bandLevel > 0 ? bandLevel : DetermineBandLevel(englishWord),
+                TopicName = string.IsNullOrWhiteSpace(topicName) ? DetermineTopicName(englishWord, string.Empty, meaning) : topicName,
+                BandConfidence = bandLevel > 0 ? 0.85 : CalculateBandConfidence(englishWord),
+                TopicConfidence = string.IsNullOrWhiteSpace(topicName) ? CalculateTopicConfidence(englishWord, string.Empty, meaning) : 0.8
             };
         }
         catch (Exception ex)
@@ -349,6 +365,59 @@ public sealed class VocabularyAiService : IVocabularyAiService
         {
             return text;
         }
+    }
+
+    private async Task<string> NormalizeInputToEnglishAsync(
+        HttpClient translationClient,
+        string input,
+        CancellationToken cancellationToken)
+    {
+        if (!IsLikelyVietnamese(input))
+        {
+            return input;
+        }
+
+        var translated = await TryTranslateAsync(translationClient, input, "vi", "en", cancellationToken);
+        return string.IsNullOrWhiteSpace(translated) ? input : translated;
+    }
+
+    private static bool IsLikelyVietnamese(string text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return false;
+        }
+
+        var lowered = text.Trim().ToLowerInvariant();
+        if (lowered.Any(IsVietnameseCharacter))
+        {
+            return true;
+        }
+
+        var commonVietnameseMarkers = new[]
+        {
+            "không", "dang", "đang", "đã", "và", "của", "cho", "trong", "một", "những", "để", "tôi", "bạn", "anh", "chị", "học", "nghĩa"
+        };
+
+        return commonVietnameseMarkers.Any(marker => lowered.Contains(marker));
+    }
+
+    private static bool IsVietnameseCharacter(char ch)
+    {
+        return ch is
+            'à' or 'á' or 'ả' or 'ã' or 'ạ' or
+            'ă' or 'ằ' or 'ắ' or 'ẳ' or 'ẵ' or 'ặ' or
+            'â' or 'ầ' or 'ấ' or 'ẩ' or 'ẫ' or 'ậ' or
+            'đ' or
+            'è' or 'é' or 'ẻ' or 'ẽ' or 'ẹ' or
+            'ê' or 'ề' or 'ế' or 'ể' or 'ễ' or 'ệ' or
+            'ì' or 'í' or 'ỉ' or 'ĩ' or 'ị' or
+            'ò' or 'ó' or 'ỏ' or 'õ' or 'ọ' or
+            'ô' or 'ồ' or 'ố' or 'ổ' or 'ỗ' or 'ộ' or
+            'ơ' or 'ờ' or 'ớ' or 'ở' or 'ỡ' or 'ợ' or
+            'ù' or 'ú' or 'ủ' or 'ũ' or 'ụ' or
+            'ư' or 'ừ' or 'ứ' or 'ử' or 'ữ' or 'ự' or
+            'ỳ' or 'ý' or 'ỷ' or 'ỹ' or 'ỵ';
     }
 
     private static string BuildMeaning(

@@ -139,7 +139,7 @@ export default function ReviewPage() {
         <div className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/10 px-4 py-2 backdrop-blur-md">
           <Flame size={14} />
           <span className="text-[11px] font-semibold uppercase tracking-[0.24em] text-white/80">
-            Review Session
+            Phiên ôn luyện
           </span>
         </div>
         <h2
@@ -149,16 +149,16 @@ export default function ReviewPage() {
           Session #{sessionDetail?.session.id ?? '--'}
         </h2>
         <p className="mt-4 max-w-2xl text-sm leading-7 text-white/82">
-          TType your asnwer in the box below and submit to see if you got it right.
+          Nhập câu trả lời vào ô bên dưới và gửi để xem bạn làm đúng chưa.
         </p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-4 xl:grid-cols-1">
         {[
-          ['Direction', sessionDetail?.session.direction ?? '--'],
-          ['Progress', `${sessionDetail?.session.completedItems ?? 0}/${sessionDetail?.session.totalItems ?? 0}`],
-          ['Streak', String(sessionDetail?.session.currentStreak ?? 0)],
-          ['Best', String(sessionDetail?.session.bestStreak ?? 0)],
+          ['Chiều', sessionDetail?.session.direction ?? '--'],
+          ['Tiến độ', `${sessionDetail?.session.completedItems ?? 0}/${sessionDetail?.session.totalItems ?? 0}`],
+          ['Chuỗi', String(sessionDetail?.session.currentStreak ?? 0)],
+          ['Tốt nhất', String(sessionDetail?.session.bestStreak ?? 0)],
         ].map(([label, value]) => (
           <div
             key={label}
@@ -179,9 +179,9 @@ export default function ReviewPage() {
 
   return (
     <MainLayout
-      eyebrow="Review"
-      title="Answer Review Cards"
-      description="Support English to Vietnamese or Vietnamese to English."
+      eyebrow="Ôn tập"
+      title="Trả lời thẻ ôn tập"
+      description="Hỗ trợ Tiếng Anh sang Tiếng Việt hoặc Tiếng Việt sang Tiếng Anh."
       hero={hero}
       actionSlot={
         <button
@@ -190,7 +190,7 @@ export default function ReviewPage() {
           className="inline-flex items-center gap-2 rounded-2xl bg-[linear-gradient(135deg,var(--voc-accent)_0%,var(--voc-accent-strong)_100%)] px-4 py-3 text-sm font-bold text-white shadow-[0_14px_28px_var(--voc-shadow-soft)]"
         >
           <ArrowLeft size={16} />
-          Back to learning
+          Quay lại ôn luyện
         </button>
       }
     >
@@ -202,7 +202,7 @@ export default function ReviewPage() {
 
       {isLoading || !sessionDetail ? (
         <section className="rounded-[32px] border border-dashed border-[var(--voc-border)] bg-[var(--voc-panel)] px-5 py-20 text-center text-sm text-[var(--voc-text-soft)]">
-          Loading review session...
+          Đang tải phiên ôn luyện...
         </section>
       ) : (
         <section className="grid gap-6 xl:grid-cols-[1.08fr_0.92fr]">
@@ -216,7 +216,7 @@ export default function ReviewPage() {
                   <div className="relative z-10">
                     <div className="flex items-center justify-between gap-3">
                       <span className="rounded-full bg-[var(--voc-accent-soft)] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--voc-accent)]">
-                        mastery {currentCard.masteryScore}%
+                        độ thành thạo {currentCard.masteryScore}%
                       </span>
                       <button
                         type="button"
@@ -224,7 +224,7 @@ export default function ReviewPage() {
                         className="inline-flex items-center gap-2 rounded-full border border-[var(--voc-border)] bg-white/80 px-4 py-2 text-sm font-semibold text-[var(--voc-text)]"
                       >
                         <Volume2 size={15} />
-                        Hear it
+                        Nghe
                       </button>
                     </div>
 
@@ -266,7 +266,7 @@ export default function ReviewPage() {
                             }}
                             className="rounded-2xl bg-[linear-gradient(135deg,var(--voc-accent)_0%,var(--voc-accent-strong)_100%)] px-5 py-3 text-sm font-bold text-white shadow-[0_14px_28px_var(--voc-shadow-soft)] disabled:cursor-not-allowed disabled:opacity-55"
                           >
-                            {isSubmitting ? 'Checking answer...' : 'Submit answer'}
+                            {isSubmitting ? 'Đang kiểm tra...' : 'Gửi câu trả lời'}
                           </button>
                         ) : (
                           <div
@@ -283,33 +283,33 @@ export default function ReviewPage() {
                                 <XCircle size={20} className="text-[var(--voc-accent)]" />
                               )}
                               <p className="text-sm font-bold text-[var(--voc-text)]">
-                                {feedback.isCorrect ? 'Correct answer' : 'Not quite right'}
+                                {feedback.isCorrect ? 'Đáp án đúng' : 'Chưa chính xác'}
                               </p>
                             </div>
                             <p className="mt-3 text-sm text-[var(--voc-text-soft)]">
-                              Your answer:{' '}
+                              Câu trả lời của bạn:{' '}
                               <span className="font-semibold text-[var(--voc-text)]">
                                 {feedback.userAnswer || '(empty)'}
                               </span>
                             </p>
                             <p className="mt-2 text-sm text-[var(--voc-text-soft)]">
-                              Expected:{' '}
+                              Đáp án mong đợi:{' '}
                               <span className="font-semibold text-[var(--voc-text)]">
                                 {feedback.expectedAnswer}
                               </span>
                             </p>
                             <p className="mt-2 text-sm text-[var(--voc-text-soft)]">
-                              Updated mastery:{' '}
+                              Độ thành thạo cập nhật:{' '}
                               <span className="font-semibold text-[var(--voc-text)]">
                                 {feedback.updatedMasteryScore}%
                               </span>
                             </p>
                             <p className="mt-2 text-sm text-[var(--voc-text-soft)]">
-                              Streak:{' '}
+                              Chuỗi:{' '}
                               <span className="font-semibold text-[var(--voc-text)]">
                                 {feedback.currentStreak}
                               </span>{' '}
-                              · Best:{' '}
+                              · Tốt nhất:{' '}
                               <span className="font-semibold text-[var(--voc-text)]">
                                 {feedback.bestStreak}
                               </span>
@@ -322,7 +322,7 @@ export default function ReviewPage() {
                                 }}
                                 className="rounded-2xl bg-[linear-gradient(135deg,var(--voc-accent)_0%,var(--voc-accent-strong)_100%)] px-5 py-3 text-sm font-bold text-white shadow-[0_14px_28px_var(--voc-shadow-soft)]"
                               >
-                                {feedback.sessionCompleted ? 'Finish session' : 'Next card'}
+                                {feedback.sessionCompleted ? 'Kết thúc phiên' : 'Thẻ tiếp theo'}
                               </button>
                             </div>
                           </div>
@@ -340,7 +340,7 @@ export default function ReviewPage() {
                     className="mt-4 text-3xl font-black text-[var(--voc-text)]"
                     style={{ fontFamily: "'Montserrat', sans-serif" }}
                   >
-                    Session complete
+                    Phiên đã hoàn thành
                   </h2>
                   <p className="mt-3 max-w-md text-sm leading-7 text-[var(--voc-text-soft)]">
                     You have answered every card in this session. Start another one to keep the
@@ -352,7 +352,7 @@ export default function ReviewPage() {
                     className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-[linear-gradient(135deg,var(--voc-accent)_0%,var(--voc-accent-strong)_100%)] px-5 py-3 text-sm font-bold text-white shadow-[0_14px_28px_var(--voc-shadow-soft)]"
                   >
                     <RotateCcw size={15} />
-                    Start another session
+                    Bắt đầu phiên khác
                   </button>
                 </div>
               </div>
@@ -364,13 +364,13 @@ export default function ReviewPage() {
               <div className="mb-5 flex items-center justify-between gap-4">
                 <div>
                   <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--voc-accent)]/70">
-                    Session queue
+                    Hàng chờ phiên
                   </p>
                   <h2
                     className="mt-2 text-2xl font-black tracking-[-0.04em] text-[var(--voc-text)]"
                     style={{ fontFamily: "'Montserrat', sans-serif" }}
                   >
-                    Progress inside this review
+                    Tiến độ trong phiên này
                   </h2>
                 </div>
                 <div className="rounded-2xl bg-[var(--voc-surface-strong)] p-3 text-[var(--voc-accent)]">
@@ -407,7 +407,7 @@ export default function ReviewPage() {
                       </p>
                       <p className="mt-1 text-sm text-[var(--voc-text-soft)]">{item.promptLabel}</p>
                     </div>
-                    <span
+                    <div
                       className="rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em]"
                       style={
                         item.reviewedInSession
@@ -417,8 +417,18 @@ export default function ReviewPage() {
                           : { background: 'var(--voc-surface-strong)', color: 'var(--voc-text-soft)' }
                       }
                     >
-                      {item.reviewedInSession ? item.sessionResult : 'Pending'}
-                    </span>
+                      <p>{item.reviewedInSession ? item.sessionResult : 'Chờ xử lý'}</p>
+                      {item.reviewedInSession && item.userAnswer && (
+                        <p className="mt-2 text-[10px] leading-5 normal-case tracking-normal text-[var(--voc-text-soft)]">
+                          Bạn đã nhập: <span className="font-semibold text-[var(--voc-text)]">{item.userAnswer}</span>
+                        </p>
+                      )}
+                      {item.reviewedInSession && item.reviewFeedback && (
+                        <p className="mt-1 text-[10px] leading-5 normal-case tracking-normal text-[var(--voc-text-soft)]">
+                          Lý do: {item.reviewFeedback}
+                        </p>
+                      )}
+                    </div>
                   </button>
                 ))}
               </div>

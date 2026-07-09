@@ -8,8 +8,8 @@ public sealed class VocabularyDbContextFactory : IDesignTimeDbContextFactory<Voc
     public VocabularyDbContext CreateDbContext(string[] args)
     {
         var optionsBuilder = new DbContextOptionsBuilder<VocabularyDbContext>();
-        var connectionString = "Server=localhost;Port=3309;Database=voc_vocabulary;User=voc_user;Password=ChangeMe123!;";
-        optionsBuilder.UseMySql(connectionString, ServerVersion.Parse("10.11.0-mysql"));
+        var connectionString = "Server=TANTRAN\\SQLEXPRESS;Database=voc_vocabulary;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=True";
+        optionsBuilder.UseSqlServer(connectionString);
         return new VocabularyDbContext(optionsBuilder.Options);
     }
 }

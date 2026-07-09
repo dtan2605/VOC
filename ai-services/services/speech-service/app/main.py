@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.database import ensure_schema
-from app.routes import health_router, sessions_router, websocket_router
+from app.routes import grammar_router, health_router, sessions_router, websocket_router
 from app.services.llm_service import llm_service
 
 logging.basicConfig(
@@ -28,6 +28,7 @@ app.add_middleware(
 )
 
 app.include_router(health_router)
+app.include_router(grammar_router)
 app.include_router(sessions_router)
 app.include_router(websocket_router)
 

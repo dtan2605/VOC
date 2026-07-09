@@ -15,12 +15,12 @@ var conn = builder.Configuration.GetConnectionString("DefaultConnection") ?? bui
 if (!string.IsNullOrEmpty(conn))
 {
     builder.Services.AddDbContext<AnalyticsDbContext>(options =>
-        options.UseMySql(conn, ServerVersion.AutoDetect(conn)));
+        options.UseSqlServer(conn));
 }
 else
 {
-    // Enforce MySQL for production; if not provided, fail fast to avoid accidental SQLite usage.
-    throw new InvalidOperationException("ANALYTICS_DB connection string is required and must point to a MySQL server.");
+    // Enforce SQL Server; if not provided, fail fast to avoid accidental misconfiguration.
+    throw new InvalidOperationException("ANALYTICS_DB connection string is required and must point to a SQL Server.");
 }
 
 builder.Services.AddHostedService<AnalyticsService.API.Services.AnalyticsAggregator>();
@@ -60,7 +60,9 @@ try
 {
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<AnalyticsDbContext>();
-    db.Database.Migrate();
+    // EnsureCreated() creates tables only if they don't exist.
+    // Run database\mssql\init.sql first to create databases and tables.
+    db.Database.EnsureCreated();
 }
 catch (Exception ex)
 {

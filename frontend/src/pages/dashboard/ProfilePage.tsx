@@ -34,7 +34,7 @@ function LoadingState() {
           className="h-16 w-16 animate-spin rounded-full border-4"
           style={{ borderColor: 'rgba(197,30,58,0.18)', borderTopColor: '#C51E3A' }}
         />
-        <p className="text-sm text-[var(--voc-text-soft)]">Loading your profile through the gateway...</p>
+        <p className="text-sm text-[var(--voc-text-soft)]">Đang tải hồ sơ của bạn qua cổng gateway...</p>
       </div>
     </div>
   )
@@ -177,7 +177,7 @@ export default function ProfilePage() {
         <div className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/10 px-4 py-2 backdrop-blur-md">
           <Flame size={14} />
           <span className="text-[11px] font-semibold uppercase tracking-[0.24em] text-white/80">
-            Dashboard layout
+            Bố cục dashboard
           </span>
         </div>
 
@@ -190,7 +190,7 @@ export default function ProfilePage() {
           </div>
           <div className="flex-1">
             <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-white/62">
-              Account overview
+              Tổng quan tài khoản
             </p>
             <h2
               className="mt-2 text-[34px] font-black leading-tight tracking-[-0.04em]"
@@ -199,8 +199,8 @@ export default function ProfilePage() {
               {user?.fullName ?? 'T&T Student'}
             </h2>
             <p className="mt-2 max-w-xl text-sm leading-7 text-white/76">
-              The new main shell, responsive navigation, and theme system now sit on top of your
-              authenticated dashboard experience.
+              Khung giao diện mới, điều hướng thích ứng và hệ thống giao diện hiện đã được đặt lên
+              trên trải nghiệm dashboard đã xác thực của bạn.
             </p>
           </div>
         </div>
@@ -219,18 +219,18 @@ export default function ProfilePage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
-        <MetricCard icon={Target} label="Current focus" value="Band 7.5" accent="#ffffff" />
-        <MetricCard icon={Trophy} label="Momentum" value="Elite" accent="#CF4154" />
-        <MetricCard icon={Clock3} label="Session mode" value="Live" accent="#A5122B" />
+        <MetricCard icon={Target} label="Mục tiêu hiện tại" value="Band 7.5" accent="#ffffff" />
+        <MetricCard icon={Trophy} label="Đà học" value="Cao" accent="#CF4154" />
+        <MetricCard icon={Clock3} label="Chế độ phiên" value="Trực tiếp" accent="#A5122B" />
       </div>
     </div>
   )
 
   return (
     <MainLayout
-      eyebrow="Main Layout + Dashboard Layout"
-      title="Your IELTS command center is now unified."
-      description="Your profile."
+      eyebrow="Khung chính + Dashboard"
+      title="Trung tâm điều khiển IELTS của bạn đã được thống nhất."
+      description="Hồ sơ của bạn."
       hero={hero}
       actionSlot={
         <button
@@ -239,7 +239,7 @@ export default function ProfilePage() {
           className="inline-flex items-center gap-2 rounded-2xl bg-[linear-gradient(135deg,var(--voc-accent)_0%,var(--voc-accent-strong)_100%)] px-4 py-3 text-sm font-bold text-white shadow-[0_14px_28px_var(--voc-shadow-soft)]"
         >
           <BookOpen size={16} />
-          Open Vocabulary
+          Mở từ vựng
         </button>
       }
     >
@@ -254,13 +254,13 @@ export default function ProfilePage() {
           <div className="mb-6 flex items-center justify-between gap-4">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--voc-accent)]/70">
-                Account details
+                Chi tiết tài khoản
               </p>
               <h2
                 className="mt-2 text-2xl font-black tracking-[-0.04em] text-[var(--voc-text)]"
                 style={{ fontFamily: "'Montserrat', sans-serif" }}
               >
-                Your authenticated profile
+                Hồ sơ đã xác thực của bạn
               </h2>
             </div>
             <div className="rounded-2xl bg-[var(--voc-surface-strong)] p-3 text-[var(--voc-accent)]">
@@ -287,9 +287,9 @@ export default function ProfilePage() {
             Performance energy
           </h2>
           <div className="mt-6 space-y-4">
-            <MetricCard icon={GraduationCap} label="Learning level" value="Advanced" accent="#C51E3A" />
-            <MetricCard icon={BookOpen} label="Focus track" value="IELTS" accent="#8B0000" />
-            <MetricCard icon={Star} label="Status" value="Ready" accent="#F59E0B" />
+            <MetricCard icon={GraduationCap} label="Trình độ học" value="Nâng cao" accent="#C51E3A" />
+            <MetricCard icon={BookOpen} label="Mục tiêu" value="IELTS" accent="#8B0000" />
+            <MetricCard icon={Star} label="Trạng thái" value="Sẵn sàng" accent="#F59E0B" />
           </div>
         </div>
       </section>
@@ -298,13 +298,13 @@ export default function ProfilePage() {
         <div className="mb-6 flex items-center justify-between gap-4">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--voc-accent)]/70">
-              Quick actions
+              Thao tác nhanh
             </p>
             <h2
               className="mt-2 text-2xl font-black tracking-[-0.04em] text-[var(--voc-text)]"
               style={{ fontFamily: "'Montserrat', sans-serif" }}
             >
-              Continue the momentum
+              Duy trì đà học
             </h2>
           </div>
           <div className="hidden rounded-2xl bg-[var(--voc-surface-strong)] p-3 text-[var(--voc-accent)] sm:block">
@@ -315,18 +315,18 @@ export default function ProfilePage() {
         <div className="grid gap-4 md:grid-cols-3">
           <ActionCard
             icon={BookOpen}
-            title="Continue learning"
-            description="The learning engine route is prepared in the navigation shell for the next phase."
+            title="Tiếp tục học"
+            description="Đường dẫn đến engine học đã được đặt sẵn trong khung điều hướng cho giai đoạn tiếp theo."
           />
           <ActionCard
             icon={Trophy}
-            title="Mock test"
-            description="Keep space for premium IELTS exam simulation inside the same dashboard system."
+            title="Thi thử"
+            description="Dành chỗ cho mô phỏng kỳ thi IELTS cao cấp ngay trong cùng hệ thống dashboard."
           />
           <ActionCard
             icon={Star}
-            title="Vocabulary sprint"
-            description="Jump into the vocabulary workspace with the same unified responsive layout."
+            title="Bứt tốc từ vựng"
+            description="Chuyển ngay sang không gian từ vựng với cùng bố cục thích ứng thống nhất."
             onClick={() => navigate('/vocabulary')}
           />
         </div>

@@ -21,12 +21,12 @@ builder.Services.AddDbContext<AuthDbContext>(options =>
     var connectionString = builder.Configuration.GetConnectionString("AuthDatabase");
     if (string.IsNullOrWhiteSpace(connectionString))
     {
-        connectionString = "Server=localhost;Port=3308;Database=voc_auth;User=voc_user;Password=ChangeMe123!;";
+        connectionString = "Server=TANTRAN\\SQLEXPRESS;Database=voc_auth;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=True";
     }
 
-    options.UseMySql(connectionString, ServerVersion.Parse("10.11.0-mysql"), mysqlOptions =>
+    options.UseSqlServer(connectionString, sqlServerOptions =>
     {
-        mysqlOptions.EnableRetryOnFailure();
+        sqlServerOptions.EnableRetryOnFailure();
     });
 });
 
@@ -90,7 +90,9 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<AuthDbContext>();
-    dbContext.Database.Migrate();
+    // EnsureCreated() creates tables only if they don't exist.
+    // Run database\mssql\init.sql first to create databases and tables.
+    dbContext.Database.EnsureCreated();
 }
 
 if (app.Environment.IsDevelopment())

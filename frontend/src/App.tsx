@@ -11,6 +11,7 @@ import VocabularyDetailPage from './pages/vocabulary/VocabularyDetailPage'
 import VocabularyPage from './pages/vocabulary/VocabularyPage'
 import FilterPage from './pages/vocabulary/FilterPage'
 import AnalyticsDashboard from './pages/analytics/AnalyticsDashboard'
+import GrammarPage from './pages/grammar/GrammarPage'
 import ProfilePage from './pages/profile/ProfilePage'
 import RecommendPage from './pages/recommend/RecommendPage'
 import WeakTopics from './pages/vocabulary/WeakTopics'
@@ -82,6 +83,10 @@ function App() {
       <Route
         path="/speaking"
         element={isAuthenticated ? <SpeakingPage /> : <Navigate to="/auth" replace />}
+      />
+      <Route
+        path="/grammar"
+        element={isAuthenticated ? <GrammarPage /> : <Navigate to="/auth" replace />}
       />
       <Route
         path="/profile"

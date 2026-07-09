@@ -1,5 +1,8 @@
-# MySQL
+# MySQL (deprecated - now using MSSQL)
 infrastructure/mysql/data/
+
+# MSSQL
+database/mssql/data/
 
 # Redis
 infrastructure/redis/data/
@@ -62,3 +65,8 @@ ai-services/models/stt/
 
 # HF cache
 **/hub/
+
+data/**
+
+tmp/
+temp/ 

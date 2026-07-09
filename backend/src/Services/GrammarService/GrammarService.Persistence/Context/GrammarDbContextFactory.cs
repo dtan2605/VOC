@@ -11,14 +11,12 @@ public class GrammarDbContextFactory
         Console.WriteLine("=== USING DESIGN TIME FACTORY ===");
 
         var connectionString =
-            "server=localhost;port=3309;database=voc_grammar;user=root;password=password;";
+            "Server=TANTRAN\\SQLEXPRESS;Database=voc_grammar;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=True";
 
         var optionsBuilder =
             new DbContextOptionsBuilder<GrammarDbContext>();
 
-        optionsBuilder.UseMySql(
-            connectionString,
-            new MySqlServerVersion(new Version(8, 0, 36)));
+        optionsBuilder.UseSqlServer(connectionString);
 
         return new GrammarDbContext(optionsBuilder.Options);
     }

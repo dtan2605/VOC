@@ -25,6 +25,8 @@ public class GrammarDbContext : DbContext
 
     public DbSet<GrammarRule> GrammarRules => Set<GrammarRule>();
 
+    public DbSet<GrammarPracticeSession> GrammarPracticeSessions => Set<GrammarPracticeSession>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(

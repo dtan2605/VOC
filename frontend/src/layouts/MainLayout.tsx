@@ -3,6 +3,7 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import {
   BookOpen,
   ChevronRight,
+  FileText,
   Flame,
   GraduationCap,
   House,
@@ -39,50 +40,58 @@ interface NavItem {
 const navItems: NavItem[] = [
   {
     to: '/home',
-    label: 'Home',
-    description: 'Overview and guidance',
+    label: 'Trang chủ',
+    description: 'Tổng quan và hướng dẫn',
     icon: House,
   },
   {
     to: '/profile',
-    label: 'Profile',
-    description: 'Your account and settings',
+    label: 'Hồ sơ',
+    description: 'Tài khoản và cài đặt của bạn',
     icon: UserRound,
   },
   {
     to: '/vocabulary',
-    label: 'Words',
-    description: 'Manage your vocabulary',
+    label: 'Từ vựng',
+    description: 'Quản lý danh sách từ của bạn',
     icon: BookOpen,
   },
   {
     to: '/bands',
-    label: 'Bands',
-    description: 'Manage study levels',
+    label: 'Band',
+    description: 'Quản lý cấp độ học',
     icon: GraduationCap,
   },
   {
     to: '/topics',
-    label: 'Topics',
-    description: 'Manage learning themes',
+    label: 'Chủ đề',
+    description: 'Quản lý các chủ đề học',
     icon: Layers3,
   },
   {
     to: '/learning',
-    label: 'Learning',
-    description: 'Review and quiz flow',
+    label: 'Ôn luyện',
+    description: 'Quy trình ôn tập và làm bài',
     icon: LayoutDashboard,
   },
   {
+    to: '/grammar',
+    label: 'Ngữ pháp',
+    description: 'Cấu trúc câu và bài luyện',
+    icon: FileText,
+  },
+  {
     to: '/speaking',
-    label: 'Speaking',
-    description: 'Practice IELTS speaking',
+    label: 'Nói',
+    description: 'Luyện IELTS Speaking',
     icon: Mic,
   },
 ]
 
 function ThemeSwitcher() {
   const { theme, toggleTheme } = useTheme()
+  const themeLabel =
+    theme === 'classic' ? 'Cổ điển' : theme === 'editorial' ? 'Biên tập' : 'Tối'
 
   return (
     <button
@@ -90,8 +99,8 @@ function ThemeSwitcher() {
       onClick={toggleTheme}
       className="inline-flex items-center gap-2 rounded-2xl border border-[var(--voc-border)] bg-[var(--voc-panel)] px-3 py-2.5 text-sm font-semibold text-[var(--voc-text)] shadow-[0_10px_24px_var(--voc-shadow-soft)] transition-all hover:-translate-y-0.5"
     >
-      {theme === 'classic' ? <SunMedium size={16} /> : <MoonStar size={16} />}
-      <span>{theme === 'classic' ? 'Classic' : 'Editorial'}</span>
+      {theme === 'dark' ? <MoonStar size={16} /> : <SunMedium size={16} />}
+      <span>{themeLabel}</span>
     </button>
   )
 }
@@ -121,7 +130,7 @@ function NavigationContent({ onNavigate }: { onNavigate?: () => void }) {
                 <div className="flex items-center gap-2">
                   <p className="text-sm font-semibold text-[var(--voc-text)]">{item.label}</p>
                   <span className="rounded-full bg-[var(--voc-accent-soft)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--voc-accent)]">
-                    Soon
+                    Sắp có
                   </span>
                 </div>
                 <p className="mt-1 text-xs leading-5">{item.description}</p>
@@ -195,7 +204,7 @@ export default function MainLayout({
             <div className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/10 px-3 py-1.5 backdrop-blur-md">
               <Flame size={13} />
               <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/82">
-                IELTS Vocabulary Workspace
+                Không gian học IELTS
               </span>
             </div>
             <h1
@@ -205,13 +214,13 @@ export default function MainLayout({
               T&T
             </h1>
             <p className="mt-4 text-sm leading-7 text-white/78">
-              A dedicated space to manage your IELTS vocabulary learning journey.
+              Không gian riêng để bạn quản lý hành trình học từ vựng và ngữ pháp IELTS.
             </p>
           </div>
 
           <div className="voc-pop-in mt-6 rounded-[28px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-5 shadow-[0_16px_40px_var(--voc-shadow-soft)]">
             <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--voc-accent)]">
-              Workspace
+              Không gian làm việc
             </p>
             <div className="mt-4">
               <NavigationContent />
@@ -220,7 +229,7 @@ export default function MainLayout({
 
           <div className="voc-pop-in mt-auto rounded-[28px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-5 shadow-[0_16px_40px_var(--voc-shadow-soft)]">
             <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--voc-accent)]">
-              Theme
+              Giao diện
             </p>
             <div className="mt-4">
               <ThemeSwitcher />
@@ -264,7 +273,7 @@ export default function MainLayout({
                   className="inline-flex items-center gap-2 rounded-2xl border border-[var(--voc-border)] bg-[var(--voc-panel)] px-4 py-2.5 text-sm font-medium text-[var(--voc-text)] shadow-[0_10px_24px_var(--voc-shadow-soft)] transition-all hover:-translate-y-0.5"
                 >
                   <LogOut size={16} />
-                  <span className="hidden sm:inline">Sign Out</span>
+                  <span className="hidden sm:inline">Đăng xuất</span>
                 </button>
               </div>
             </div>
@@ -277,7 +286,7 @@ export default function MainLayout({
                   <div className="inline-flex items-center gap-2 rounded-full border border-[var(--voc-border)] bg-[var(--voc-panel)] px-3 py-1.5 text-[var(--voc-accent)] shadow-[0_10px_24px_var(--voc-shadow-soft)]">
                     <Sparkles size={13} />
                     <span className="text-[10px] font-semibold uppercase tracking-[0.18em]">
-                      Unified app shell
+                    Giao diện ứng dụng thống nhất
                     </span>
                   </div>
                   <h1
@@ -334,9 +343,9 @@ export default function MainLayout({
                   <UserRound size={18} />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-[var(--voc-text)]">T&T Workspace</p>
+                  <p className="text-sm font-semibold text-[var(--voc-text)]">Không gian T&T</p>
                   <p className="mt-1 text-xs leading-5 text-[var(--voc-text-soft)]">
-                    Organized pages for the current learning tools.
+                    Các trang được sắp xếp gọn gàng cho bộ công cụ học hiện tại.
                   </p>
                 </div>
               </div>

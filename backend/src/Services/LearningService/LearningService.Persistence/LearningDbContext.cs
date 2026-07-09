@@ -25,7 +25,7 @@ public sealed class LearningDbContext : DbContext
             entity.Property(x => x.Mode).HasMaxLength(50).IsRequired();
             entity.Property(x => x.Direction).HasMaxLength(30).IsRequired();
             entity.Property(x => x.Status).HasMaxLength(40).IsRequired();
-            entity.Property(x => x.VocabularyIdsJson).HasColumnType("longtext").IsRequired();
+            entity.Property(x => x.VocabularyIdsJson).HasColumnType("nvarchar(max)").IsRequired();
             entity.HasIndex(x => new { x.UserId, x.StartedAtUtc });
             entity.HasIndex(x => new { x.UserId, x.Status });
         });

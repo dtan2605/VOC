@@ -7,7 +7,7 @@ import {
   type PropsWithChildren,
 } from 'react'
 
-export type VocTheme = 'classic' | 'editorial'
+export type VocTheme = 'classic' | 'editorial' | 'dark'
 
 interface ThemeContextValue {
   theme: VocTheme
@@ -26,7 +26,7 @@ export function ThemeProvider({ children }: PropsWithChildren) {
     }
 
     const storedTheme = window.localStorage.getItem(STORAGE_KEY)
-    return storedTheme === 'editorial' ? 'editorial' : 'classic'
+    return storedTheme === 'editorial' || storedTheme === 'dark' ? storedTheme : 'classic'
   })
 
   useEffect(() => {
@@ -41,7 +41,7 @@ export function ThemeProvider({ children }: PropsWithChildren) {
   }
 
   const toggleTheme = () => {
-    setTheme(theme === 'classic' ? 'editorial' : 'classic')
+    setTheme(theme === 'classic' ? 'editorial' : theme === 'editorial' ? 'dark' : 'classic')
   }
 
   const value = useMemo(

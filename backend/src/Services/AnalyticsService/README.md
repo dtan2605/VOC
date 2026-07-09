@@ -15,20 +15,9 @@ Run locally:
 Migrations:
 - A manual initial migration has been added under `Migrations/` as a starting point.
 
-Using MySQL / Pomelo provider (production):
-- To use MySQL in production, add the Pomelo provider to the project:
+Using SQL Server (production):
+- The project uses SQL Server via `Microsoft.EntityFrameworkCore.SqlServer`.
+- Set env `ANALYTICS_DB` to your SQL Server connection string, for example:
 
-	1. The project is preconfigured to use Pomelo/MySQL. Set env `ANALYTICS_DB` to your MySQL connection string, for example:
-
-		 `Server=mysql;Database=voc_analytics;User=root;Password=root;`
-
-	2. The service will fail to start if `ANALYTICS_DB` is not set (to avoid accidental SQLite fallback).
-
-	3. To run locally with Docker Compose, use `docker-compose.analytics.yml` which defines a `mysql` service and sets `ANALYTICS_DB` accordingly.
-
-Docker-compose example:
-- See `docker-compose.analytics.yml` at repo root for a sample setup.
-
-Notes:
-- The project currently includes a SQLite provider for local development; switch to Pomelo when ready for MySQL.
+    `Server=TANTRAN\\SQLEXPRESS;Database=voc_analytics;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=True`
 

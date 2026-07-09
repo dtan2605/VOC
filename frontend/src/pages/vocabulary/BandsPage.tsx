@@ -17,13 +17,13 @@ function SectionHeader() {
     <div className="mb-5 flex items-center justify-between gap-4">
       <div>
         <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--voc-accent)]/70">
-          Bands
+          Band
         </p>
         <h2
           className="mt-2 text-2xl font-black tracking-[-0.04em] text-[var(--voc-text)]"
           style={{ fontFamily: "'Montserrat', sans-serif" }}
         >
-          Manage IELTS levels
+          Quản lý các band IELTS
         </h2>
       </div>
       <div className="rounded-2xl bg-[var(--voc-surface-strong)] p-3 text-[var(--voc-accent)]">
@@ -69,7 +69,7 @@ export default function BandsPage() {
 
   const submitBand = async () => {
     if (!bandForm.name.trim()) {
-      setError('Band name is required.')
+      setError('Cần có tên band.')
       return
     }
 
@@ -103,22 +103,22 @@ export default function BandsPage() {
     <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
       <div className="rounded-[30px] bg-[linear-gradient(135deg,var(--voc-accent-strong)_0%,var(--voc-accent)_45%,var(--voc-accent-bright)_100%)] p-6 text-white shadow-[0_28px_54px_rgba(134,16,39,0.24)]">
         <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-white/74">
-          Vocabulary Organization
+          Tổ chức từ vựng
         </p>
         <h2
           className="mt-4 text-[32px] font-black leading-tight tracking-[-0.05em]"
           style={{ fontFamily: "'Montserrat', sans-serif" }}
         >
-          Page just for band management.
+          Trang riêng để quản lý band.
         </h2>
         <p className="mt-3 max-w-2xl text-sm leading-7 text-white/82">
-          Use this screen to define study levels like band 4-5, 5-6, or 7-8 so words stay grouped
-          by difficulty.
+          Dùng màn hình này để định nghĩa các mức học như band 4-5, 5-6 hoặc 7-8 để từ vựng luôn
+          được nhóm theo độ khó.
         </p>
       </div>
 
       <div className="rounded-[28px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-5 shadow-[0_14px_40px_var(--voc-shadow-soft)]">
-        <p className="text-[11px] uppercase tracking-[0.24em] text-[var(--voc-text-soft)]">Total bands</p>
+        <p className="text-[11px] uppercase tracking-[0.24em] text-[var(--voc-text-soft)]">Tổng số band</p>
         <p
           className="mt-3 text-4xl font-black text-[var(--voc-text)]"
           style={{ fontFamily: "'Montserrat', sans-serif" }}
@@ -131,9 +131,9 @@ export default function BandsPage() {
 
   return (
     <MainLayout
-      eyebrow="Bands"
-      title="Separate band management for a cleaner workflow."
-      description="Sort your words by difficulty levels with bands."
+      eyebrow="Band"
+      title="Quản lý band riêng biệt để làm việc gọn hơn."
+      description="Sắp xếp từ của bạn theo các cấp độ khó bằng band."
       hero={hero}
       actionSlot={
         <button
@@ -145,7 +145,7 @@ export default function BandsPage() {
           className="inline-flex items-center gap-2 rounded-2xl bg-[linear-gradient(135deg,var(--voc-accent)_0%,var(--voc-accent-strong)_100%)] px-4 py-3 text-sm font-bold text-white shadow-[0_14px_28px_var(--voc-shadow-soft)]"
         >
           <Plus size={15} />
-          New band
+          Tạo band mới
         </button>
       }
     >
@@ -163,20 +163,20 @@ export default function BandsPage() {
             <input
               value={bandForm.name}
               onChange={(event) => setBandForm((current) => ({ ...current, name: event.target.value }))}
-              placeholder="Band name"
+              placeholder="Tên band"
               className="w-full rounded-2xl border border-[var(--voc-border)] bg-white px-4 py-3.5 text-sm outline-none transition-all focus:border-[var(--voc-accent)] focus:ring-4 focus:ring-[var(--voc-accent)]/10"
             />
             <input
               value={bandForm.description}
               onChange={(event) => setBandForm((current) => ({ ...current, description: event.target.value }))}
-              placeholder="Band description"
+              placeholder="Mô tả band"
               className="w-full rounded-2xl border border-[var(--voc-border)] bg-white px-4 py-3.5 text-sm outline-none transition-all focus:border-[var(--voc-accent)] focus:ring-4 focus:ring-[var(--voc-accent)]/10"
             />
             <input
               value={bandForm.sortOrder}
               type="number"
               onChange={(event) => setBandForm((current) => ({ ...current, sortOrder: Number(event.target.value) }))}
-              placeholder="Sort order"
+              placeholder="Thứ tự sắp xếp"
               className="w-full rounded-2xl border border-[var(--voc-border)] bg-white px-4 py-3.5 text-sm outline-none transition-all focus:border-[var(--voc-accent)] focus:ring-4 focus:ring-[var(--voc-accent)]/10"
             />
 
@@ -189,7 +189,7 @@ export default function BandsPage() {
                 className="inline-flex items-center gap-2 rounded-2xl bg-[linear-gradient(135deg,var(--voc-accent)_0%,var(--voc-accent-strong)_100%)] px-5 py-3.5 text-sm font-bold text-white shadow-[0_14px_28px_var(--voc-shadow-soft)]"
               >
                 <Save size={15} />
-                {editingBandId ? 'Update band' : 'Create band'}
+                {editingBandId ? 'Cập nhật band' : 'Tạo band'}
               </button>
 
               <button
@@ -200,7 +200,7 @@ export default function BandsPage() {
                 }}
                 className="rounded-2xl border border-[var(--voc-border)] bg-white px-5 py-3.5 text-sm font-semibold text-[var(--voc-text)]"
               >
-                Reset form
+                Đặt lại form
               </button>
             </div>
           </div>
@@ -210,13 +210,13 @@ export default function BandsPage() {
           <div className="mb-5 flex items-center justify-between gap-4">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--voc-accent)]/70">
-                Current list
+                Danh sách hiện tại
               </p>
               <h2
                 className="mt-2 text-2xl font-black tracking-[-0.04em] text-[var(--voc-text)]"
                 style={{ fontFamily: "'Montserrat', sans-serif" }}
               >
-                Existing band groups
+                Các nhóm band hiện có
               </h2>
             </div>
             <div className="rounded-2xl bg-[var(--voc-surface-strong)] p-3 text-[var(--voc-accent)]">
@@ -227,11 +227,11 @@ export default function BandsPage() {
           <div className="space-y-3">
             {isLoading ? (
               <div className="rounded-3xl border border-dashed border-[var(--voc-border)] bg-[var(--voc-panel-muted)] px-5 py-16 text-center text-sm text-[var(--voc-text-soft)]">
-                Loading bands...
+                Đang tải danh sách band...
               </div>
             ) : bands.length === 0 ? (
               <div className="rounded-3xl border border-dashed border-[var(--voc-border)] bg-[var(--voc-panel-muted)] px-5 py-16 text-center text-sm text-[var(--voc-text-soft)]">
-                No bands available yet.
+                Hiện chưa có band nào.
               </div>
             ) : (
               bands.map((band) => (
@@ -240,10 +240,10 @@ export default function BandsPage() {
                     <div>
                       <p className="font-semibold text-[var(--voc-text)]">{band.name}</p>
                       <p className="mt-1 text-sm leading-6 text-[var(--voc-text-soft)]">
-                        {band.description || 'No description'}
+                        {band.description || 'Chưa có mô tả'}
                       </p>
                       <p className="mt-3 text-xs uppercase tracking-[0.18em] text-[var(--voc-accent)]/70">
-                        {band.vocabularyCount} words
+                        {band.vocabularyCount} từ
                       </p>
                     </div>
                     <div className="flex gap-2">

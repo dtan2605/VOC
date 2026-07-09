@@ -180,7 +180,7 @@ function BandProgressPanel({ bands }: { bands: Band[] }) {
 
   return (
     <div className="rounded-[32px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-6 shadow-[0_18px_50px_var(--voc-shadow-soft)] sm:p-7">
-      <SectionHeader label="Band Progress" title="How your words are distributed" />
+      <SectionHeader label="Tiến độ band" title="Từ của bạn được phân bố như thế nào" />
 
       <div className="space-y-4">
         {bands.map((band) => {
@@ -289,7 +289,7 @@ function SelectOrInput({ label, value, onChange, options, placeholder }: SelectO
             ))
           ) : (
             <div className="px-4 py-2.5 text-sm text-[var(--voc-text-soft)] italic">
-              {value.trim() ? `New: "${value}" (will be created)` : 'No options available'}
+              {value.trim() ? `Mới: "${value}" (sẽ được tạo)` : 'Không có lựa chọn nào'}
             </div>
           )}
         </div>
@@ -489,7 +489,7 @@ export default function VocabularyPage() {
 
   const submitVocabulary = async () => {
     if (!canSubmitVocabulary) {
-      setError('Please complete word, meaning, band, and topic.')
+      setError('Vui lòng hoàn thành từ, nghĩa, band và chủ đề.')
       return
     }
 
@@ -582,7 +582,7 @@ export default function VocabularyPage() {
 
   const autofillVocabulary = async () => {
     if (!vocabularyForm.word.trim()) {
-      setError('Please enter a word before using AI auto-fill.')
+      setError('Vui lòng nhập một từ trước khi dùng tự động điền AI.')
       return
     }
 
@@ -765,11 +765,11 @@ export default function VocabularyPage() {
           className="mt-4 text-[32px] font-black leading-tight tracking-[-0.05em]"
           style={{ fontFamily: "'Montserrat', sans-serif" }}
         >
-          Do what you want with your words.
+          Làm mọi thứ bạn muốn với từ của mình.
         </h2>
         <p className="mt-3 max-w-2xl text-sm leading-7 text-white/82">
-          This is your word library. Build vocabulary, filter by
-          band or topic, and open detail pages for deeper review.
+          Đây là thư viện từ của bạn. Hãy xây dựng vốn từ, lọc theo
+          band hoặc chủ đề và mở trang chi tiết để ôn sâu hơn.
         </p>
       </div>
 
@@ -795,9 +795,9 @@ export default function VocabularyPage() {
 
   return (
     <MainLayout
-      eyebrow="Words"
-      title="Vocabulary management."
-      description="All your words."
+      eyebrow="Từ vựng"
+      title="Quản lý từ vựng."
+      description="Tất cả các từ của bạn."
       hero={hero}
       actionSlot={
         <button
@@ -818,7 +818,7 @@ export default function VocabularyPage() {
 
       <section className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
         <div className="rounded-[32px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-6 shadow-[0_18px_50px_var(--voc-shadow-soft)] sm:p-7">
-          <SectionHeader label="Vocabulary Library" title="Search and review your words" />
+          <SectionHeader label="Thư viện từ vựng" title="Tìm kiếm và ôn lại từ của bạn" />
 
           <div className="grid gap-3 lg:grid-cols-[1fr_220px]">
             <div className="flex items-center rounded-2xl border border-[var(--voc-border)] bg-white px-4">
@@ -829,7 +829,7 @@ export default function VocabularyPage() {
                   setSearch(event.target.value)
                   setPage(1)
                 }}
-                placeholder="Search word or meaning"
+                placeholder="Tìm từ hoặc nghĩa"
                 className="w-full bg-transparent px-3 py-4 text-sm outline-none"
               />
               <button
@@ -837,18 +837,18 @@ export default function VocabularyPage() {
                 onClick={() => navigate('/vocabulary/filter')}
                 className="ml-3 rounded-2xl border border-[var(--voc-border)] bg-white px-3 py-2 text-sm font-semibold"
               >
-                Advanced filters
+                Bộ lọc nâng cao
               </button>
             </div>
 
-            {/* Category dropdown: contains Band and Topic filters */}
+            {/* Menu danh mục: chứa bộ lọc Band và Topic */}
             <div className="relative" ref={categoryRef}>
               <button
                 type="button"
                 onClick={() => setShowCategory((s) => !s)}
                 className="flex items-center gap-2 rounded-2xl border border-[var(--voc-border)] bg-white px-4 py-4 text-sm font-semibold outline-none"
               >
-                Category
+                Danh mục
                 <ChevronDown size={16} className={`transition-transform ${showCategory ? 'rotate-180' : ''}`} />
               </button>
 
@@ -869,7 +869,7 @@ export default function VocabularyPage() {
                     >
                       Topic
                     </button>
-                    <div className="ml-auto text-xs text-[var(--voc-text-soft)]">Sort: {activeCategory === 'band' ? 'Low → High' : 'A → Z'}</div>
+                      <div className="ml-auto text-xs text-[var(--voc-text-soft)]">Sắp xếp: {activeCategory === 'band' ? 'Thấp → Cao' : 'A → Z'}</div>
                   </div>
 
                   <div>
@@ -889,7 +889,7 @@ export default function VocabularyPage() {
                           }}
                           className="mb-2 w-full rounded-xl border border-[var(--voc-border)] bg-[var(--voc-panel-muted)] px-3 py-2 text-left text-sm font-medium text-[var(--voc-text)]"
                         >
-                          Sort bands (Low → High)
+                          Sắp xếp band (Thấp → Cao)
                         </button>
                         <div className="max-h-44 overflow-y-auto">
                           {bands.map((band) => (
@@ -916,7 +916,7 @@ export default function VocabularyPage() {
                           }}
                           className="mt-2 w-full rounded-xl border border-[var(--voc-border)] bg-white px-3 py-2 text-sm font-semibold text-[var(--voc-text)]"
                         >
-                          Clear band filter
+                          Xóa bộ lọc band
                         </button>
                       </div>
                     ) : (
@@ -929,7 +929,7 @@ export default function VocabularyPage() {
                           }}
                           className="mb-2 w-full rounded-xl border border-[var(--voc-border)] bg-[var(--voc-panel-muted)] px-3 py-2 text-left text-sm font-medium text-[var(--voc-text)]"
                         >
-                          Sort topics (A → Z)
+                          Sắp xếp chủ đề (A → Z)
                         </button>
                         <div className="max-h-44 overflow-y-auto">
                           {topics.map((topic) => (
@@ -956,7 +956,7 @@ export default function VocabularyPage() {
                           }}
                           className="mt-2 w-full rounded-xl border border-[var(--voc-border)] bg-white px-3 py-2 text-sm font-semibold text-[var(--voc-text)]"
                         >
-                          Clear topic filter
+                          Xóa bộ lọc chủ đề
                         </button>
                       </div>
                     )}
@@ -969,11 +969,11 @@ export default function VocabularyPage() {
           <div className="mt-6 space-y-4">
             {isLoading ? (
               <div className="rounded-3xl border border-dashed border-[var(--voc-border)] bg-[var(--voc-panel-muted)] px-5 py-16 text-center text-sm text-[var(--voc-text-soft)]">
-                Loading vocabulary library...
+                Đang tải thư viện từ vựng...
               </div>
             ) : vocabularyItems.length === 0 ? (
               <div className="rounded-3xl border border-dashed border-[var(--voc-border)] bg-[var(--voc-panel-muted)] px-5 py-16 text-center text-sm text-[var(--voc-text-soft)]">
-                No vocabulary found for the current search and filters.
+                Không tìm thấy từ vựng nào phù hợp với tìm kiếm và bộ lọc hiện tại.
               </div>
             ) : (
               vocabularyItems.map((item) => (
@@ -1047,7 +1047,7 @@ export default function VocabularyPage() {
 
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-[var(--voc-text-soft)]">
-              Showing page {page} of {Math.max(totalPages, 1)}
+              Đang hiển thị trang {page} / {Math.max(totalPages, 1)}
             </p>
             <div className="flex items-center gap-2">
               <button
@@ -1065,7 +1065,7 @@ export default function VocabularyPage() {
                 onClick={() => setPage((current) => Math.min(current + 1, totalPages))}
                 className="inline-flex items-center gap-2 rounded-2xl border border-[var(--voc-border)] bg-white px-4 py-3 text-sm font-semibold text-[var(--voc-text)] disabled:cursor-not-allowed disabled:opacity-45"
               >
-                Next
+                Tiếp
                 <ChevronRight size={15} />
               </button>
             </div>
@@ -1077,17 +1077,17 @@ export default function VocabularyPage() {
 
           <div className="rounded-[32px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-6 shadow-[0_18px_50px_var(--voc-shadow-soft)] sm:p-7">
             <SectionHeader
-              label={editingVocabularyId ? 'Edit Word' : 'New Word'}
-              title={editingVocabularyId ? 'Update vocabulary entry' : 'Create vocabulary entry'}
+              label={editingVocabularyId ? 'Sửa từ' : 'Từ mới'}
+              title={editingVocabularyId ? 'Cập nhật mục từ vựng' : 'Tạo mục từ vựng'}
             />
 
             <div className="space-y-3">
               <div className="rounded-[24px] border border-[var(--voc-border)] bg-[var(--voc-panel-muted)] p-4">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <p className="text-sm font-semibold text-[var(--voc-text)]">Auto-fill with AI</p>
+                    <p className="text-sm font-semibold text-[var(--voc-text)]">Tự điền bằng AI</p>
                     <p className="mt-1 text-sm leading-6 text-[var(--voc-text-soft)]">
-                      Get ready-to-review suggestions for part of speech, pronunciation, meaning, and example sentences as soon as you enter a word.
+                      Nhận gợi ý sẵn sàng ôn tập cho từ loại, phát âm, nghĩa và câu ví dụ ngay khi bạn nhập một từ tiếng Anh hoặc tiếng Việt.
                     </p>
                   </div>
                   <button
@@ -1099,7 +1099,7 @@ export default function VocabularyPage() {
                     className="inline-flex items-center justify-center gap-2 rounded-2xl border border-[var(--voc-border)] bg-white px-4 py-3 text-sm font-semibold text-[var(--voc-text)] transition-all hover:bg-[var(--voc-accent-soft)] hover:text-[var(--voc-accent)] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <Bot size={15} />
-                    {isAnalyzing ? 'Preparing suggestions...' : 'Auto-fill with AI'}
+                    {isAnalyzing ? 'Đang chuẩn bị gợi ý...' : 'Tự điền bằng AI'}
                   </button>
                 </div>
               </div>
@@ -1109,10 +1109,10 @@ export default function VocabularyPage() {
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <p className="text-sm font-semibold text-[var(--voc-text)]">
-                        Suggestions are ready
+                      Gợi ý đã sẵn sàng
                       </p>
                       <p className="mt-1 text-sm leading-6 text-[var(--voc-text-soft)]">
-                        Review the suggested details below and adjust anything before saving this word.
+                        Xem các chi tiết gợi ý bên dưới và chỉnh lại bất cứ phần nào trước khi lưu từ này.
                       </p>
                     </div>
                     <span className="rounded-full bg-[var(--voc-accent-soft)] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--voc-accent)]">
@@ -1124,18 +1124,18 @@ export default function VocabularyPage() {
                     {/* Cột 1: English definition */}
                     <div className="rounded-2xl bg-[var(--voc-panel-muted)] p-3">
                       <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--voc-text-soft)]">
-                        English definition
+                        Định nghĩa tiếng Anh
                       </p>
                       <p className="mt-2 text-sm text-[var(--voc-text)]">
-                        {lastSuggestion.englishDefinition || 'Definition is being prepared.'}
+                        {lastSuggestion.englishDefinition || 'Định nghĩa đang được chuẩn bị.'}
                       </p>
                     </div>
 
-                    {/* Cột 2: Meaning options (Chỉ hiển thị nếu có phần tử) */}
+                    {/* Cột 2: Các lựa chọn nghĩa (Chỉ hiển thị nếu có phần tử) */}
                     {lastSuggestion.meaningCandidates && lastSuggestion.meaningCandidates.length > 0 ? (
                       <div className="rounded-2xl bg-[var(--voc-panel-muted)] p-3">
                         <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--voc-text-soft)]">
-                          Meaning options
+                          Các lựa chọn nghĩa
                         </p>
                         <div className="mt-2 flex flex-wrap gap-2">
                           {lastSuggestion.meaningCandidates.map((candidate) => (
@@ -1152,16 +1152,16 @@ export default function VocabularyPage() {
                       /* Ô trống dự phòng nếu không có dữ liệu để giữ nguyên layout 3 cột */
                       <div className="rounded-2xl bg-[var(--voc-panel-muted)] p-3 opacity-50">
                         <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--voc-text-soft)]">
-                          Meaning options
+                          Các lựa chọn nghĩa
                         </p>
-                        <p className="mt-2 text-xs text-[var(--voc-text-soft)]">No options available.</p>
+                        <p className="mt-2 text-xs text-[var(--voc-text-soft)]">Không có lựa chọn nào.</p>
                       </div>
                     )}
 
-                    {/* Cột 3: Word family */}
+                    {/* Cột 3: Họ từ */}
                     <div className="rounded-2xl bg-[var(--voc-panel-muted)] p-3">
                       <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--voc-text-soft)]">
-                        Word family
+                        Họ từ
                       </p>
                       <div className="mt-2 flex flex-wrap gap-2">
                         {lastSuggestion.relatedForms && lastSuggestion.relatedForms.length > 0 ? (
@@ -1175,7 +1175,7 @@ export default function VocabularyPage() {
                           ))
                         ) : (
                           <span className="text-xs text-[var(--voc-text-soft)]">
-                            No alternate forms were found for this entry yet.
+                            Chưa tìm thấy dạng từ khác cho mục này.
                           </span>
                         )}
                       </div>
@@ -1185,7 +1185,7 @@ export default function VocabularyPage() {
               )}
 
               {[
-                { key: 'word', label: 'Word', placeholder: 'e.g. compelling' },
+                { key: 'word', label: 'Word', placeholder: 'e.g. compelling hoặc hấp dẫn' },
                 { key: 'meaning', label: 'Meaning', placeholder: 'Vietnamese meaning or explanation' },
                 { key: 'partOfSpeech', label: 'Part of speech', placeholder: 'noun / verb / adjective' },
                 { key: 'pronunciation', label: 'Pronunciation', placeholder: '/kəmˈpel.ɪŋ/' },
@@ -1220,7 +1220,7 @@ export default function VocabularyPage() {
                     }))
                   }}
                   options={bands}
-                  placeholder="e.g. IELTS 7.0 or custom"
+                  placeholder="ví dụ: IELTS 7.0 hoặc tùy chỉnh"
                 />
 
                 <SelectOrInput
@@ -1234,13 +1234,13 @@ export default function VocabularyPage() {
                     }))
                   }}
                   options={topics}
-                  placeholder="e.g. Business or custom"
+                  placeholder="ví dụ: Business hoặc tùy chỉnh"
                 />
               </div>
 
               <div className="pt-2">
                 <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--voc-text-soft)]">
-                  Example sentences
+                  Câu ví dụ
                 </p>
                 <ExampleEditor
                   examples={vocabularyForm.examples}
@@ -1259,14 +1259,14 @@ export default function VocabularyPage() {
                   className="inline-flex items-center gap-2 rounded-2xl bg-[linear-gradient(135deg,var(--voc-accent)_0%,var(--voc-accent-strong)_100%)] px-5 py-3.5 text-sm font-bold text-white shadow-[0_14px_28px_var(--voc-shadow-soft)] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Save size={15} />
-                  {isSaving ? 'Saving...' : editingVocabularyId ? 'Update word' : 'Create word'}
+                  {isSaving ? 'Đang lưu...' : editingVocabularyId ? 'Cập nhật từ' : 'Tạo từ'}
                 </button>
                 <button
                   type="button"
                   onClick={resetVocabularyForm}
                   className="rounded-2xl border border-[var(--voc-border)] bg-white px-5 py-3.5 text-sm font-semibold text-[var(--voc-text)]"
                 >
-                  Reset form
+                  Đặt lại form
                 </button>
               </div>
             </div>

@@ -35,13 +35,13 @@ function BandProgress({ bands }: { bands: Band[] }) {
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--voc-accent)]/70">
-            Band Progress
+            Tiến độ theo band
           </p>
           <h2
             className="mt-2 text-2xl font-black tracking-[-0.04em] text-[var(--voc-text)]"
             style={{ fontFamily: "'Montserrat', sans-serif" }}
           >
-            Distribution across IELTS levels
+            Phân bố theo các cấp độ IELTS
           </h2>
         </div>
         <div className="rounded-2xl bg-[var(--voc-surface-strong)] p-3 text-[var(--voc-accent)]">
@@ -58,7 +58,7 @@ function BandProgress({ bands }: { bands: Band[] }) {
               <div className="mb-2 flex items-center justify-between gap-3">
                 <div>
                   <p className="text-sm font-semibold text-[var(--voc-text)]">{band.name}</p>
-                  <p className="text-xs text-[var(--voc-text-soft)]">{band.description || 'IELTS level bucket'}</p>
+                  <p className="text-xs text-[var(--voc-text-soft)]">{band.description || 'Nhóm cấp độ IELTS'}</p>
                 </div>
                 <span className="rounded-full bg-[var(--voc-accent-soft)] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--voc-accent)]">
                   {band.vocabularyCount} words
@@ -160,7 +160,7 @@ export default function VocabularyDetailPage() {
         <div className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/10 px-4 py-2 backdrop-blur-md">
           <Sparkles size={14} />
           <span className="text-[11px] font-semibold uppercase tracking-[0.24em] text-white/80">
-            Vocabulary Detail Experience
+            Trải nghiệm chi tiết từ vựng
           </span>
         </div>
         <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -176,11 +176,11 @@ export default function VocabularyDetailPage() {
             className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/12 px-4 py-2 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5"
           >
             <Volume2 size={15} />
-            Pronounce
+            Phát âm
           </button>
         </div>
         <p className="mt-3 text-sm font-medium uppercase tracking-[0.14em] text-white/74">
-          {item.pronunciation || 'Pronunciation can be filled manually now and upgraded to audio service in Phase 4.2'}
+          {item.pronunciation || 'Phần phát âm có thể nhập thủ công và nâng cấp sang dịch vụ âm thanh ở giai đoạn 4.2'}
         </p>
         <p className="mt-5 max-w-2xl text-sm leading-7 text-white/82">{item.meaning}</p>
       </div>
@@ -189,7 +189,7 @@ export default function VocabularyDetailPage() {
         {[
           ['Band', item.bandName],
           ['Topic', item.topicName],
-          ['Examples', item.examples.length.toString()],
+          ['Ví dụ', item.examples.length.toString()],
         ].map(([label, value]) => (
           <div key={label} className="voc-pop-in voc-hover-rise rounded-[28px] border border-[var(--voc-border)] bg-[var(--voc-panel)] px-5 py-5 shadow-[0_14px_40px_var(--voc-shadow-soft)]">
             <p className="text-[11px] uppercase tracking-[0.24em] text-[var(--voc-text-soft)]">{label}</p>
@@ -207,9 +207,9 @@ export default function VocabularyDetailPage() {
 
   return (
     <MainLayout
-      eyebrow="Phase 2.2 Vocabulary UX"
-      title="A richer vocabulary experience with detail, flashcards, and speech."
-      description="More detail for each word."
+      eyebrow="UX từ vựng giai đoạn 2.2"
+      title="Trải nghiệm từ vựng phong phú hơn với chi tiết, thẻ nhớ và phát âm."
+      description="Thêm chi tiết cho từng từ."
       hero={hero}
       actionSlot={
         <button
@@ -218,7 +218,7 @@ export default function VocabularyDetailPage() {
           className="inline-flex items-center gap-2 rounded-2xl bg-[linear-gradient(135deg,var(--voc-accent)_0%,var(--voc-accent-strong)_100%)] px-4 py-3 text-sm font-bold text-white shadow-[0_14px_28px_var(--voc-shadow-soft)]"
         >
           <ArrowLeft size={15} />
-          Back to library
+          Quay lại thư viện
         </button>
       }
     >
@@ -230,7 +230,7 @@ export default function VocabularyDetailPage() {
 
       {isLoading || !item ? (
         <section className="rounded-[32px] border border-dashed border-[var(--voc-border)] bg-[var(--voc-panel)] px-5 py-20 text-center text-sm text-[var(--voc-text-soft)]">
-          Loading vocabulary experience...
+          Đang tải trải nghiệm từ vựng...
         </section>
       ) : (
         <section className="grid gap-6 2xl:grid-cols-[1.08fr_0.92fr]">
@@ -239,13 +239,13 @@ export default function VocabularyDetailPage() {
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--voc-accent)]/70">
-                    Vocabulary Detail
+                    Chi tiết từ vựng
                   </p>
                   <h2
                     className="mt-2 text-2xl font-black tracking-[-0.04em] text-[var(--voc-text)]"
                     style={{ fontFamily: "'Montserrat', sans-serif" }}
                   >
-                    Meaning, usage, and study context
+                    Nghĩa, cách dùng và ngữ cảnh học
                   </h2>
                 </div>
                 <div className="rounded-2xl bg-[var(--voc-surface-strong)] p-3 text-[var(--voc-accent)]">
@@ -256,7 +256,7 @@ export default function VocabularyDetailPage() {
               <div className="mt-6 grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
                 <div className="voc-hover-rise rounded-[28px] bg-[var(--voc-panel-muted)] p-5">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--voc-accent)]/70">
-                    Core Definition
+                    Định nghĩa cốt lõi
                   </p>
                   <h3
                     className="mt-3 text-3xl font-black tracking-[-0.04em] text-[var(--voc-text)]"
@@ -265,7 +265,7 @@ export default function VocabularyDetailPage() {
                     {item.word}
                   </h3>
                   <p className="mt-2 text-sm font-medium text-[var(--voc-text-soft)]">
-                    {item.partOfSpeech || 'Vocabulary item'}
+                    {item.partOfSpeech || 'Mục từ vựng'}
                   </p>
                   <p className="mt-5 text-sm leading-7 text-[var(--voc-text)]">{item.meaning}</p>
 
@@ -284,7 +284,7 @@ export default function VocabularyDetailPage() {
 
                 <div className="voc-hover-rise rounded-[28px] border border-[var(--voc-border)] bg-white p-5">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--voc-accent)]/70">
-                    Example Sentences
+                    Câu ví dụ
                   </p>
                   <div className="mt-4 space-y-3">
                     {item.examples.length > 0 ? (
@@ -302,7 +302,7 @@ export default function VocabularyDetailPage() {
                       ))
                     ) : (
                       <div className="rounded-2xl border border-dashed border-[var(--voc-border)] px-4 py-8 text-sm text-[var(--voc-text-soft)]">
-                        No example sentences yet for this word.
+                        Chưa có câu ví dụ cho từ này.
                       </div>
                     )}
                   </div>
@@ -315,13 +315,13 @@ export default function VocabularyDetailPage() {
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--voc-accent)]/70">
-                      Word Family
+                      Họ từ
                     </p>
                     <h2
                       className="mt-2 text-2xl font-black tracking-[-0.04em] text-[var(--voc-text)]"
                       style={{ fontFamily: "'Montserrat', sans-serif" }}
                     >
-                      Related forms and meaning options
+                      Các dạng liên quan và lựa chọn nghĩa
                     </h2>
                   </div>
                   <div className="rounded-2xl bg-[var(--voc-surface-strong)] p-3 text-[var(--voc-accent)]">
@@ -332,7 +332,7 @@ export default function VocabularyDetailPage() {
                 <div className="mt-6 grid gap-6 lg:grid-cols-2">
                   <div className="rounded-[28px] bg-[var(--voc-panel-muted)] p-5">
                     <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--voc-accent)]/70">
-                      Preferred meanings
+                      Các nghĩa ưu tiên
                     </p>
                     <div className="mt-4 flex flex-wrap gap-2">
                       {aiInsight.meaningCandidates.length > 0 ? (
@@ -346,7 +346,7 @@ export default function VocabularyDetailPage() {
                         ))
                       ) : (
                         <p className="text-sm text-[var(--voc-text-soft)]">
-                          No ranked meanings are available yet.
+                          Chưa có các nghĩa được xếp hạng.
                         </p>
                       )}
                     </div>
@@ -354,7 +354,7 @@ export default function VocabularyDetailPage() {
 
                   <div className="rounded-[28px] bg-[var(--voc-panel-muted)] p-5">
                     <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--voc-accent)]/70">
-                      Other forms
+                      Dạng khác
                     </p>
                     <div className="mt-4 grid gap-3">
                       {aiInsight.relatedForms.length > 0 ? (
@@ -371,7 +371,7 @@ export default function VocabularyDetailPage() {
                         ))
                       ) : (
                         <p className="text-sm text-[var(--voc-text-soft)]">
-                          No alternate word forms were detected for this entry.
+                          Chưa phát hiện dạng từ khác cho mục này.
                         </p>
                       )}
                     </div>
@@ -379,7 +379,7 @@ export default function VocabularyDetailPage() {
 
                   <div className="rounded-[28px] bg-[var(--voc-panel-muted)] p-5 lg:col-span-2">
                     <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--voc-accent)]/70">
-                      Synonyms
+                      Từ đồng nghĩa
                     </p>
                     <div className="mt-4 flex flex-wrap gap-2">
                       {aiInsight.synonyms.length > 0 ? (
@@ -393,7 +393,7 @@ export default function VocabularyDetailPage() {
                         ))
                       ) : (
                         <p className="text-sm text-[var(--voc-text-soft)]">
-                          No close synonyms were detected for this entry.
+                          Chưa phát hiện từ đồng nghĩa gần nào cho mục này.
                         </p>
                       )}
                     </div>
@@ -406,13 +406,13 @@ export default function VocabularyDetailPage() {
               <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
                 <div>
                   <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--voc-accent)]/70">
-                    Flashcard Studio
+                    Phòng thẻ nhớ
                   </p>
                   <h2
                     className="mt-2 text-2xl font-black tracking-[-0.04em] text-[var(--voc-text)]"
                     style={{ fontFamily: "'Montserrat', sans-serif" }}
                   >
-                    Review nearby words in the same level
+                    Ôn các từ lân cận trong cùng cấp độ
                   </h2>
                 </div>
 
@@ -457,13 +457,13 @@ export default function VocabularyDetailPage() {
                           className="inline-flex items-center gap-2 rounded-full border border-[var(--voc-border)] bg-white/80 px-4 py-2 text-sm font-semibold text-[var(--voc-text)]"
                         >
                           <Volume2 size={15} />
-                          Hear it
+                          Nghe
                         </button>
                       </div>
 
                       <div className="mt-10 min-h-[240px] rounded-[28px] bg-white/76 p-6 backdrop-blur-sm">
                         <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--voc-text-soft)]">
-                          Front side
+                          Mặt trước
                         </p>
                         <h3
                           className="mt-4 text-[40px] font-black tracking-[-0.06em] text-[var(--voc-text)]"
@@ -478,7 +478,7 @@ export default function VocabularyDetailPage() {
                         {isMeaningVisible ? (
                           <div className="voc-fade-up mt-8 rounded-[24px] bg-[var(--voc-accent-soft)]/70 p-5">
                             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--voc-accent)]/70">
-                              Back side
+                              Mặt sau
                             </p>
                             <p className="mt-3 text-sm leading-7 text-[var(--voc-text)]">
                               {activeCard.meaning}
@@ -491,7 +491,7 @@ export default function VocabularyDetailPage() {
                           </div>
                         ) : (
                           <div className="mt-8 rounded-[24px] border border-dashed border-[var(--voc-border)] px-5 py-8 text-sm text-[var(--voc-text-soft)]">
-                            Tap reveal to flip the card and inspect the meaning.
+                            Chạm để lật thẻ và xem nghĩa.
                           </div>
                         )}
                       </div>
@@ -502,14 +502,14 @@ export default function VocabularyDetailPage() {
                           onClick={() => setIsMeaningVisible((current) => !current)}
                           className="rounded-2xl bg-[linear-gradient(135deg,var(--voc-accent)_0%,var(--voc-accent-strong)_100%)] px-5 py-3 text-sm font-bold text-white shadow-[0_14px_28px_var(--voc-shadow-soft)]"
                         >
-                          {isMeaningVisible ? 'Hide meaning' : 'Reveal meaning'}
+                          {isMeaningVisible ? 'Ẩn nghĩa' : 'Hiện nghĩa'}
                         </button>
                         <button
                           type="button"
                           onClick={() => navigate(`/vocabulary/${activeCard.id}`)}
                           className="rounded-2xl border border-[var(--voc-border)] bg-white px-5 py-3 text-sm font-semibold text-[var(--voc-text)]"
                         >
-                          Open this word
+                          Mở từ này
                         </button>
                       </div>
                     </div>

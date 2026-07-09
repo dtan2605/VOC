@@ -17,13 +17,13 @@ function SectionHeader() {
     <div className="mb-5 flex items-center justify-between gap-4">
       <div>
         <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--voc-accent)]/70">
-          Topics
+          Chủ đề
         </p>
         <h2
           className="mt-2 text-2xl font-black tracking-[-0.04em] text-[var(--voc-text)]"
           style={{ fontFamily: "'Montserrat', sans-serif" }}
         >
-          Manage learning themes
+          Quản lý các chủ đề học
         </h2>
       </div>
       <div className="rounded-2xl bg-[var(--voc-surface-strong)] p-3 text-[var(--voc-accent)]">
@@ -69,7 +69,7 @@ export default function TopicsPage() {
 
   const submitTopic = async () => {
     if (!topicForm.name.trim()) {
-      setError('Topic name is required.')
+      setError('Cần có tên chủ đề.')
       return
     }
 
@@ -103,21 +103,21 @@ export default function TopicsPage() {
     <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
       <div className="rounded-[30px] bg-[linear-gradient(135deg,var(--voc-accent-strong)_0%,var(--voc-accent)_45%,var(--voc-accent-bright)_100%)] p-6 text-white shadow-[0_28px_54px_rgba(134,16,39,0.24)]">
         <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-white/74">
-          Topic Organization
+          Tổ chức chủ đề
         </p>
         <h2
           className="mt-4 text-[32px] font-black leading-tight tracking-[-0.05em]"
           style={{ fontFamily: "'Montserrat', sans-serif" }}
         >
-          Page just for topic management.
+          Trang riêng để quản lý chủ đề.
         </h2>
         <p className="mt-3 max-w-2xl text-sm leading-7 text-white/82">
-          Use topics to keep related vocabulary in meaningful groups.
+          Dùng chủ đề để giữ các từ liên quan trong những nhóm có ý nghĩa.
         </p>
       </div>
 
       <div className="rounded-[28px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-5 shadow-[0_14px_40px_var(--voc-shadow-soft)]">
-        <p className="text-[11px] uppercase tracking-[0.24em] text-[var(--voc-text-soft)]">Total topics</p>
+        <p className="text-[11px] uppercase tracking-[0.24em] text-[var(--voc-text-soft)]">Tổng số chủ đề</p>
         <p
           className="mt-3 text-4xl font-black text-[var(--voc-text)]"
           style={{ fontFamily: "'Montserrat', sans-serif" }}
@@ -130,9 +130,9 @@ export default function TopicsPage() {
 
   return (
     <MainLayout
-      eyebrow="Topics"
-      title="Separate topic management."
-      description="Create your topics."
+      eyebrow="Chủ đề"
+      title="Quản lý chủ đề riêng biệt."
+      description="Tạo các chủ đề của bạn."
       hero={hero}
       actionSlot={
         <button
@@ -144,7 +144,7 @@ export default function TopicsPage() {
           className="inline-flex items-center gap-2 rounded-2xl bg-[linear-gradient(135deg,var(--voc-accent)_0%,var(--voc-accent-strong)_100%)] px-4 py-3 text-sm font-bold text-white shadow-[0_14px_28px_var(--voc-shadow-soft)]"
         >
           <Plus size={15} />
-          New topic
+          Tạo chủ đề mới
         </button>
       }
     >
@@ -162,13 +162,13 @@ export default function TopicsPage() {
             <input
               value={topicForm.name}
               onChange={(event) => setTopicForm((current) => ({ ...current, name: event.target.value }))}
-              placeholder="Topic name"
+              placeholder="Tên chủ đề"
               className="w-full rounded-2xl border border-[var(--voc-border)] bg-white px-4 py-3.5 text-sm outline-none transition-all focus:border-[var(--voc-accent)] focus:ring-4 focus:ring-[var(--voc-accent)]/10"
             />
             <input
               value={topicForm.description}
               onChange={(event) => setTopicForm((current) => ({ ...current, description: event.target.value }))}
-              placeholder="Topic description"
+              placeholder="Mô tả chủ đề"
               className="w-full rounded-2xl border border-[var(--voc-border)] bg-white px-4 py-3.5 text-sm outline-none transition-all focus:border-[var(--voc-accent)] focus:ring-4 focus:ring-[var(--voc-accent)]/10"
             />
             <div className="flex items-center gap-3">
@@ -193,7 +193,7 @@ export default function TopicsPage() {
                 className="inline-flex items-center gap-2 rounded-2xl bg-[linear-gradient(135deg,var(--voc-accent)_0%,var(--voc-accent-strong)_100%)] px-5 py-3.5 text-sm font-bold text-white shadow-[0_14px_28px_var(--voc-shadow-soft)]"
               >
                 <Save size={15} />
-                {editingTopicId ? 'Update topic' : 'Create topic'}
+                {editingTopicId ? 'Cập nhật chủ đề' : 'Tạo chủ đề'}
               </button>
 
               <button
@@ -204,7 +204,7 @@ export default function TopicsPage() {
                 }}
                 className="rounded-2xl border border-[var(--voc-border)] bg-white px-5 py-3.5 text-sm font-semibold text-[var(--voc-text)]"
               >
-                Reset form
+                Đặt lại form
               </button>
             </div>
           </div>
@@ -214,13 +214,13 @@ export default function TopicsPage() {
           <div className="mb-5 flex items-center justify-between gap-4">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--voc-accent)]/70">
-                Current list
+                Danh sách hiện tại
               </p>
               <h2
                 className="mt-2 text-2xl font-black tracking-[-0.04em] text-[var(--voc-text)]"
                 style={{ fontFamily: "'Montserrat', sans-serif" }}
               >
-                Existing learning themes
+                Các chủ đề học hiện có
               </h2>
             </div>
             <div className="rounded-2xl bg-[var(--voc-surface-strong)] p-3 text-[var(--voc-accent)]">
@@ -231,11 +231,11 @@ export default function TopicsPage() {
           <div className="space-y-3">
             {isLoading ? (
               <div className="rounded-3xl border border-dashed border-[var(--voc-border)] bg-[var(--voc-panel-muted)] px-5 py-16 text-center text-sm text-[var(--voc-text-soft)]">
-                Loading topics...
+                Đang tải danh sách chủ đề...
               </div>
             ) : topics.length === 0 ? (
               <div className="rounded-3xl border border-dashed border-[var(--voc-border)] bg-[var(--voc-panel-muted)] px-5 py-16 text-center text-sm text-[var(--voc-text-soft)]">
-                No topics available yet.
+                Hiện chưa có chủ đề nào.
               </div>
             ) : (
               topics.map((topic) => (
@@ -247,10 +247,10 @@ export default function TopicsPage() {
                         <p className="font-semibold text-[var(--voc-text)]">{topic.name}</p>
                       </div>
                       <p className="mt-1 text-sm leading-6 text-[var(--voc-text-soft)]">
-                        {topic.description || 'No description'}
+                        {topic.description || 'Chưa có mô tả'}
                       </p>
                       <p className="mt-3 text-xs uppercase tracking-[0.18em] text-[var(--voc-accent)]/70">
-                        {topic.vocabularyCount} words
+                        {topic.vocabularyCount} từ
                       </p>
                     </div>
                     <div className="flex gap-2">

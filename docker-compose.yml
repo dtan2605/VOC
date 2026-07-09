@@ -12,26 +12,9 @@ services:
     networks:
       - voc-network
 
-  mysql:
-    image: mysql:8.4
-    container_name: voc-mysql
-    restart: unless-stopped
-    environment:
-      MYSQL_ROOT_PASSWORD: password
-      MYSQL_DATABASE: voc_auth
-    ports:
-      - "${MYSQL_HOST_PORT:-3309}:3306"
-    volumes:
-      - ./infrastructure/mysql/data:/var/lib/mysql
-      - ./infrastructure/mysql/init:/docker-entrypoint-initdb.d
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ppassword"]
-      interval: 10s
-      timeout: 5s
-      retries: 15
-      start_period: 20s
-    networks:
-      - voc-network
+  # MSSQL is running externally on TANTRAN\SQLEXPRESS (Windows Authentication)
+  # Run database\mssql\init.sql to create databases and tables
+  # Run database\mssql\import_csv.ps1 to import CSV data
 
   auth-service:
     build:
@@ -42,16 +25,13 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_URLS: http://+:8080
-      ConnectionStrings__AuthDatabase: Server=mysql;Port=3306;Database=voc_auth;User=voc_user;Password=ChangeMe123!;
+      ConnectionStrings__AuthDatabase: Server=host.docker.internal,1433;Database=voc_auth;User Id=voc_app;Password=VocApp@2024!;TrustServerCertificate=True;MultipleActiveResultSets=True
       JwtSettings__Issuer: VOC.AuthService
       JwtSettings__Audience: VOC.Client
       JwtSettings__Secret: ReplaceThisWithASecureLongRandomSecretAtDeployTime
       JwtSettings__AccessTokenExpirationMinutes: "15"
       JwtSettings__RefreshTokenExpirationDays: "7"
       JwtSettings__AllowedOrigins: http://localhost:3000,http://localhost:5173,http://localhost
-    depends_on:
-      mysql:
-        condition: service_healthy
     ports:
       - "5058:8080"
     networks:
@@ -66,14 +46,11 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_URLS: http://+:8080
-      ConnectionStrings__UserDatabase: Server=mysql;Port=3306;Database=voc_user;User=voc_user;Password=ChangeMe123!;
+      ConnectionStrings__UserDatabase: Server=host.docker.internal,1433;Database=voc_user;User Id=voc_app;Password=VocApp@2024!;TrustServerCertificate=True;MultipleActiveResultSets=True
       JwtSettings__Issuer: VOC.AuthService
       JwtSettings__Audience: VOC.Client
       JwtSettings__Secret: ReplaceThisWithASecureLongRandomSecretAtDeployTime
       JwtSettings__AllowedOrigins: http://localhost:3000,http://localhost:5173,http://localhost
-    depends_on:
-      mysql:
-        condition: service_healthy
     ports:
       - "5029:8080"
     networks:
@@ -90,7 +67,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_URLS: http://+:8080
-      ConnectionStrings__VocabularyDatabase: Server=mysql;Port=3306;Database=voc_vocabulary;User=voc_user;Password=ChangeMe123!;
+      ConnectionStrings__VocabularyDatabase: Server=host.docker.internal,1433;Database=voc_vocabulary;User Id=voc_app;Password=VocApp@2024!;TrustServerCertificate=True;MultipleActiveResultSets=True
       JwtSettings__Issuer: VOC.AuthService
       JwtSettings__Audience: VOC.Client
       JwtSettings__Secret: ReplaceThisWithASecureLongRandomSecretAtDeployTime
@@ -103,8 +80,6 @@ services:
       RabbitMq__Password: guest
       RabbitMq__Exchange: voc.ai
     depends_on:
-      mysql:
-        condition: service_healthy
       rabbitmq:
         condition: service_started
     ports:
@@ -151,7 +126,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_URLS: http://+:8080
-      ConnectionStrings__LearningDatabase: Server=mysql;Port=3306;Database=voc_learning;User=voc_user;Password=ChangeMe123!;
+      ConnectionStrings__LearningDatabase: Server=host.docker.internal,1433;Database=voc_learning;User Id=voc_app;Password=VocApp@2024!;TrustServerCertificate=True;MultipleActiveResultSets=True
       JwtSettings__Issuer: VOC.AuthService
       JwtSettings__Audience: VOC.Client
       JwtSettings__Secret: ReplaceThisWithASecureLongRandomSecretAtDeployTime
@@ -160,12 +135,27 @@ services:
       DownstreamServices__AnalyticsServiceBaseUrl: http://analytics-service:80
       INTERNAL_API_KEY: ChangeMeSecret
     depends_on:
-      mysql:
-        condition: service_healthy
       vocabulary-service:
         condition: service_started
     ports:
       - "5068:8080"
+    networks:
+      - voc-network
+
+  grammar-service:
+    build:
+      context: ./backend/src
+      dockerfile: ./Services/GrammarService/GrammarService.API/Dockerfile
+    container_name: voc-grammar-service
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__GrammarDatabase: Server=host.docker.internal,1433;Database=voc_grammar;User Id=voc_app;Password=VocApp@2024!;TrustServerCertificate=True;MultipleActiveResultSets=True
+    ports:
+      - "5073:8080"
+    volumes:
+      - ./data:/app/data:ro
     networks:
       - voc-network
 
@@ -178,12 +168,9 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_URLS: http://+:80
-      ANALYTICS_DB: Server=mysql;Port=3306;Database=voc_analytics;User=root;Password=password;
+      ANALYTICS_DB: Server=host.docker.internal,1433;Database=voc_analytics;User Id=voc_app;Password=VocApp@2024!;TrustServerCertificate=True;MultipleActiveResultSets=True
       INTERNAL_API_KEY: ChangeMeSecret
       AGGREGATOR_INTERVAL_SECONDS: "60"
-    depends_on:
-      mysql:
-        condition: service_healthy
     ports:
       - "5100:80"
     networks:
@@ -211,8 +198,6 @@ services:
     env_file:
       - ./ai-services/services/speech-service/.env
     depends_on:
-      mysql:
-        condition: service_healthy
       kokoro-init:
         condition: service_completed_successfully
     ports:
@@ -221,6 +206,22 @@ services:
       - ./ai-services/models/stt:/root/.cache/huggingface
       - ./models/tts:/app/models/tts
       - ./ai-services/services/speech-service/.env:/app/.env:ro
+    networks:
+      - voc-network
+
+  grammar-ai-service:
+    build:
+      context: ./ai-services/services/grammar-ai-service
+      dockerfile: ./Dockerfile
+    container_name: voc-grammar-ai-service
+    restart: unless-stopped
+    env_file:
+      - ./ai-services/services/grammar-ai-service/.env
+    depends_on:
+      ollama:
+        condition: service_started
+    ports:
+      - "8006:8006"
     networks:
       - voc-network
 
@@ -286,6 +287,9 @@ services:
       Gateway__Routes__UserService: http://user-service:8080
       Gateway__Routes__VocabularyService: http://vocabulary-service:8080
       Gateway__Routes__LearningService: http://learning-service:8080
+      Gateway__Routes__GrammarService: http://grammar-service:8080
+      Gateway__Routes__GrammarCheckService: http://speech-service:8003
+      Gateway__Routes__GrammarAiService: http://grammar-ai-service:8006
       Gateway__Routes__AnalyticsService: http://analytics-service:80
       Gateway__Routes__SpeakingService: http://speech-service:8003
     depends_on:
@@ -302,6 +306,8 @@ services:
       learning-service:
         condition: service_started
       speech-service:
+        condition: service_started
+      grammar-service:
         condition: service_started
     ports:
       - "5120:8080"

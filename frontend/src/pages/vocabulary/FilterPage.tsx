@@ -79,16 +79,16 @@ export default function FilterPage() {
   const posOptions = ['noun', 'verb', 'adjective', 'adverb', 'phrase']
 
   return (
-    <MainLayout eyebrow="Filters" title="Advanced Filters" description="Filter your wrord to learn easier.">
+    <MainLayout eyebrow="Bộ lọc" title="Bộ lọc nâng cao" description="Lọc từ của bạn để học dễ hơn.">
       <div className="rounded-2xl border border-[var(--voc-border)] bg-[var(--voc-panel)] p-6">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--voc-text-soft)]">Search</label>
-            <input value={searchText} onChange={(e) => setSearchText(e.target.value)} placeholder="free text search" className="w-full rounded-2xl border border-[var(--voc-border)] bg-white px-4 py-3.5 text-sm" />
+            <label className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--voc-text-soft)]">Tìm kiếm</label>
+            <input value={searchText} onChange={(e) => setSearchText(e.target.value)} placeholder="Tìm kiếm tự do" className="w-full rounded-2xl border border-[var(--voc-border)] bg-white px-4 py-3.5 text-sm" />
           </div>
 
           <div>
-            <label className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--voc-text-soft)]">Part of speech</label>
+            <label className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--voc-text-soft)]">Từ loại</label>
             <div className="flex flex-wrap gap-2">
               {posOptions.map((p) => (
                 <button key={p} type="button" onClick={() => togglePos(p)} className={`rounded-full px-3 py-2 text-sm ${selectedPos.includes(p) ? 'bg-[var(--voc-accent-soft)] text-[var(--voc-accent)]' : 'bg-[var(--voc-panel-muted)] text-[var(--voc-text)]'}`}>
@@ -102,11 +102,11 @@ export default function FilterPage() {
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           <div>
             <div className="flex items-center justify-between">
-              <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--voc-text-soft)]">Bands</p>
+              <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--voc-text-soft)]">Band</p>
               <div className="flex items-center gap-2">
-                <input placeholder="Search bands" value={bandQuery} onChange={(e) => setBandQuery(e.target.value)} className="rounded-xl border border-[var(--voc-border)] px-2 py-1 text-sm" />
-                <button type="button" onClick={() => selectAll(bands, setSelectedBandIds)} className="text-sm underline">Select all</button>
-                <button type="button" onClick={() => setSelectedBandIds([])} className="text-sm underline">Clear</button>
+                <input placeholder="Tìm band" value={bandQuery} onChange={(e) => setBandQuery(e.target.value)} className="rounded-xl border border-[var(--voc-border)] px-2 py-1 text-sm" />
+                <button type="button" onClick={() => selectAll(bands, setSelectedBandIds)} className="text-sm underline">Chọn tất cả</button>
+                <button type="button" onClick={() => setSelectedBandIds([])} className="text-sm underline">Xóa</button>
               </div>
             </div>
             <div className="max-h-56 overflow-y-auto rounded-xl border border-[var(--voc-border)] bg-white p-2">
@@ -121,11 +121,11 @@ export default function FilterPage() {
 
           <div>
             <div className="flex items-center justify-between">
-              <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--voc-text-soft)]">Topics</p>
+              <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--voc-text-soft)]">Chủ đề</p>
               <div className="flex items-center gap-2">
-                <input placeholder="Search topics" value={topicQuery} onChange={(e) => setTopicQuery(e.target.value)} className="rounded-xl border border-[var(--voc-border)] px-2 py-1 text-sm" />
-                <button type="button" onClick={() => selectAll(topics, setSelectedTopicIds)} className="text-sm underline">Select all</button>
-                <button type="button" onClick={() => setSelectedTopicIds([])} className="text-sm underline">Clear</button>
+                <input placeholder="Tìm chủ đề" value={topicQuery} onChange={(e) => setTopicQuery(e.target.value)} className="rounded-xl border border-[var(--voc-border)] px-2 py-1 text-sm" />
+                <button type="button" onClick={() => selectAll(topics, setSelectedTopicIds)} className="text-sm underline">Chọn tất cả</button>
+                <button type="button" onClick={() => setSelectedTopicIds([])} className="text-sm underline">Xóa</button>
               </div>
             </div>
             <div className="max-h-56 overflow-y-auto rounded-xl border border-[var(--voc-border)] bg-white p-2">
@@ -140,10 +140,10 @@ export default function FilterPage() {
         </div>
 
         <div className="mt-6 flex items-center gap-3">
-          <button type="button" onClick={applyFilters} className="rounded-2xl bg-[linear-gradient(135deg,var(--voc-accent)_0%,var(--voc-accent-strong)_100%)] px-4 py-2 text-white font-semibold">Apply filters</button>
-          <button type="button" onClick={previewResults} className="rounded-2xl border border-[var(--voc-border)] bg-white px-4 py-2 font-semibold">{previewLoading ? 'Checking...' : 'Preview results'}</button>
-          <button type="button" onClick={clearAll} className="rounded-2xl border border-[var(--voc-border)] bg-white px-4 py-2 font-semibold">Clear</button>
-          <button type="button" onClick={() => navigate('/vocabulary')} className="rounded-2xl border border-[var(--voc-border)] bg-white px-4 py-2 font-semibold">Back</button>
+          <button type="button" onClick={applyFilters} className="rounded-2xl bg-[linear-gradient(135deg,var(--voc-accent)_0%,var(--voc-accent-strong)_100%)] px-4 py-2 text-white font-semibold">Áp dụng bộ lọc</button>
+          <button type="button" onClick={previewResults} className="rounded-2xl border border-[var(--voc-border)] bg-white px-4 py-2 font-semibold">{previewLoading ? 'Đang kiểm tra...' : 'Xem trước kết quả'}</button>
+          <button type="button" onClick={clearAll} className="rounded-2xl border border-[var(--voc-border)] bg-white px-4 py-2 font-semibold">Xóa</button>
+          <button type="button" onClick={() => navigate('/vocabulary')} className="rounded-2xl border border-[var(--voc-border)] bg-white px-4 py-2 font-semibold">Quay lại</button>
           {previewCount !== null && (
             <div className="ml-auto rounded-full bg-[var(--voc-panel-muted)] px-3 py-2 text-sm font-semibold">{previewCount.toLocaleString()} results</div>
           )}

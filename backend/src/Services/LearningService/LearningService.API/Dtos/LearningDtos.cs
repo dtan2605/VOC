@@ -33,6 +33,9 @@ public sealed class LearningVocabularyCardDto
     public double MasteryScore { get; init; }
     public bool ReviewedInSession { get; init; }
     public string? SessionResult { get; init; }
+    public string? UserAnswer { get; init; }
+    public string? ExpectedAnswer { get; init; }
+    public string? ReviewFeedback { get; init; }
     public string PromptText { get; init; } = string.Empty;
     public string PromptLabel { get; init; } = string.Empty;
     public string AnswerPlaceholder { get; init; } = string.Empty;
