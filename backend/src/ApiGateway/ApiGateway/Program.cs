@@ -107,6 +107,10 @@ app.MapMethods("/api/speaking/{**catchAll}", new[] { "GET", "POST", "PUT", "PATC
     (HttpContext context, IHttpClientFactory httpClientFactory, IConfiguration configuration) =>
         ProxyRequest(context, httpClientFactory, configuration, "Gateway:Routes:SpeakingService"));
 
+app.MapMethods("/api/writing/{**catchAll}", new[] { "GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS" },
+    (HttpContext context, IHttpClientFactory httpClientFactory, IConfiguration configuration) =>
+        ProxyRequest(context, httpClientFactory, configuration, "Gateway:Routes:WritingService"));
+
 app.Run();
 
 static async Task ProxyRequest(
@@ -140,7 +144,17 @@ static async Task ProxyRequest(
         }
     }
 
-    for (var attempt = 1; attempt <= 5; attempt++)
+    // Retrying a non-idempotent request (POST/PATCH/DELETE without an explicit
+    // idempotency key) risks creating duplicate side effects downstream - e.g.
+    // two speaking sessions from one click if the first response was lost
+    // after the write actually succeeded. Only retry when it's safe to.
+    var isIdempotentMethod = HttpMethods.IsGet(context.Request.Method)
+        || HttpMethods.IsHead(context.Request.Method)
+        || HttpMethods.IsOptions(context.Request.Method);
+    var hasIdempotencyKey = context.Request.Headers.ContainsKey("Idempotency-Key");
+    var maxAttempts = (isIdempotentMethod || hasIdempotencyKey) ? 5 : 1;
+
+    for (var attempt = 1; attempt <= maxAttempts; attempt++)
     {
         using var requestMessage = new HttpRequestMessage(new HttpMethod(context.Request.Method), targetUri);
 
@@ -179,7 +193,7 @@ static async Task ProxyRequest(
             await responseMessage.Content.CopyToAsync(context.Response.Body);
             return;
         }
-        catch (Exception ex) when (attempt < 5)
+        catch (Exception) when (attempt < maxAttempts)
         {
             await Task.Delay(2000 * attempt, context.RequestAborted);
         }

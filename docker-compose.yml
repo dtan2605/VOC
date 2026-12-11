@@ -4,11 +4,8 @@ services:
     container_name: voc-rabbitmq
     restart: unless-stopped
     environment:
-      RABBITMQ_DEFAULT_USER: guest
-      RABBITMQ_DEFAULT_PASS: guest
-    ports:
-      - "5672:5672"
-      - "15672:15672"
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-guest}
     networks:
       - voc-network
 
@@ -25,13 +22,26 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_URLS: http://+:8080
-      ConnectionStrings__AuthDatabase: Server=host.docker.internal,1433;Database=voc_auth;User Id=voc_app;Password=VocApp@2024!;TrustServerCertificate=True;MultipleActiveResultSets=True
+      ConnectionStrings__AuthDatabase: Server=host.docker.internal,1433;Database=voc_auth;User Id=voc_app;Password=${SQL_APP_PASSWORD};TrustServerCertificate=True;MultipleActiveResultSets=True
       JwtSettings__Issuer: VOC.AuthService
       JwtSettings__Audience: VOC.Client
-      JwtSettings__Secret: ReplaceThisWithASecureLongRandomSecretAtDeployTime
+      JwtSettings__Secret: ${JWT_SECRET}
       JwtSettings__AccessTokenExpirationMinutes: "15"
       JwtSettings__RefreshTokenExpirationDays: "7"
-      JwtSettings__AllowedOrigins: http://localhost:3000,http://localhost:5173,http://localhost
+      JwtSettings__AllowedOrigins: http://localhost:3000,http://localhost:5173,http://localhost,https://voc-frontend.vercel.app
+      # Email verification: SMTP__* left blank means SmtpEmailSender logs and
+      # skips sending instead of failing registration - fill these in with
+      # real SMTP credentials (e.g. a Gmail App Password) to make sending
+      # live. VerificationBaseUrl must match wherever the frontend is
+      # actually served from.
+      EmailSettings__SmtpHost: ${SMTP_HOST:-}
+      EmailSettings__SmtpPort: ${SMTP_PORT:-587}
+      EmailSettings__SmtpUsername: ${SMTP_USERNAME:-}
+      EmailSettings__SmtpPassword: ${SMTP_PASSWORD:-}
+      EmailSettings__UseSsl: ${SMTP_USE_SSL:-true}
+      EmailSettings__VerificationBaseUrl: ${VERIFICATION_BASE_URL:-https://voc-frontend.vercel.app}
+      EmailSettings__FromAddress: ${SMTP_FROM_ADDRESS:-}
+      EmailSettings__FromName: VOC - Hybrid VOC
     ports:
       - "5058:8080"
     networks:
@@ -46,10 +56,10 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_URLS: http://+:8080
-      ConnectionStrings__UserDatabase: Server=host.docker.internal,1433;Database=voc_user;User Id=voc_app;Password=VocApp@2024!;TrustServerCertificate=True;MultipleActiveResultSets=True
+      ConnectionStrings__UserDatabase: Server=host.docker.internal,1433;Database=voc_user;User Id=voc_app;Password=${SQL_APP_PASSWORD};TrustServerCertificate=True;MultipleActiveResultSets=True
       JwtSettings__Issuer: VOC.AuthService
       JwtSettings__Audience: VOC.Client
-      JwtSettings__Secret: ReplaceThisWithASecureLongRandomSecretAtDeployTime
+      JwtSettings__Secret: ${JWT_SECRET}
       JwtSettings__AllowedOrigins: http://localhost:3000,http://localhost:5173,http://localhost
     ports:
       - "5029:8080"
@@ -67,20 +77,24 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_URLS: http://+:8080
-      ConnectionStrings__VocabularyDatabase: Server=host.docker.internal,1433;Database=voc_vocabulary;User Id=voc_app;Password=VocApp@2024!;TrustServerCertificate=True;MultipleActiveResultSets=True
+      ConnectionStrings__VocabularyDatabase: Server=host.docker.internal,1433;Database=voc_vocabulary;User Id=voc_app;Password=${SQL_APP_PASSWORD};TrustServerCertificate=True;MultipleActiveResultSets=True
       JwtSettings__Issuer: VOC.AuthService
       JwtSettings__Audience: VOC.Client
-      JwtSettings__Secret: ReplaceThisWithASecureLongRandomSecretAtDeployTime
+      JwtSettings__Secret: ${JWT_SECRET}
       JwtSettings__AllowedOrigins: http://localhost:3000,http://localhost:5173,http://localhost
       AiServices__NlpServiceBaseUrl: http://nlp-service:8000
       AiServices__TranslationServiceBaseUrl: http://translation-service:8002
+      AiServices__OllamaBaseUrl: http://ollama:11434
+      AiServices__OllamaModel: llama3.2:1b
       RabbitMq__Host: rabbitmq
       RabbitMq__Port: "5672"
-      RabbitMq__Username: guest
-      RabbitMq__Password: guest
+      RabbitMq__Username: ${RABBITMQ_USER:-guest}
+      RabbitMq__Password: ${RABBITMQ_PASSWORD:-guest}
       RabbitMq__Exchange: voc.ai
     depends_on:
       rabbitmq:
+        condition: service_started
+      ollama:
         condition: service_started
     ports:
       - "5063:8080"
@@ -126,16 +140,19 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_URLS: http://+:8080
-      ConnectionStrings__LearningDatabase: Server=host.docker.internal,1433;Database=voc_learning;User Id=voc_app;Password=VocApp@2024!;TrustServerCertificate=True;MultipleActiveResultSets=True
+      ConnectionStrings__LearningDatabase: Server=host.docker.internal,1433;Database=voc_learning;User Id=voc_app;Password=${SQL_APP_PASSWORD};TrustServerCertificate=True;MultipleActiveResultSets=True
       JwtSettings__Issuer: VOC.AuthService
       JwtSettings__Audience: VOC.Client
-      JwtSettings__Secret: ReplaceThisWithASecureLongRandomSecretAtDeployTime
+      JwtSettings__Secret: ${JWT_SECRET}
       JwtSettings__AllowedOrigins: http://localhost:3000,http://localhost:5173,http://localhost
       DownstreamServices__VocabularyServiceBaseUrl: http://vocabulary-service:8080
       DownstreamServices__AnalyticsServiceBaseUrl: http://analytics-service:80
-      INTERNAL_API_KEY: ChangeMeSecret
+      DownstreamServices__NlpServiceBaseUrl: http://nlp-service:8000
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY}
     depends_on:
       vocabulary-service:
+        condition: service_started
+      nlp-service:
         condition: service_started
     ports:
       - "5068:8080"
@@ -151,11 +168,28 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_URLS: http://+:8080
-      ConnectionStrings__GrammarDatabase: Server=host.docker.internal,1433;Database=voc_grammar;User Id=voc_app;Password=VocApp@2024!;TrustServerCertificate=True;MultipleActiveResultSets=True
+      ConnectionStrings__GrammarDatabase: Server=host.docker.internal,1433;Database=voc_grammar;User Id=voc_app;Password=${SQL_APP_PASSWORD};TrustServerCertificate=True;MultipleActiveResultSets=True
+      # docs/report/2026-08-30-grammar-empty-diagnosis-and-fix-plan.md: this
+      # service was the only one in the whole compose file missing JwtSettings
+      # entirely, so [Authorize] on GrammarPracticeController fell back to
+      # appsettings.json's placeholder dev secret instead of the real
+      # ${JWT_SECRET} every other service (and Auth Service, which signs the
+      # token) uses - every request 401'd regardless of a valid, freshly
+      # refreshed token, which the frontend silently swallowed into an empty
+      # Grammar page.
+      JwtSettings__Issuer: VOC.AuthService
+      JwtSettings__Audience: VOC.Client
+      JwtSettings__Secret: ${JWT_SECRET}
+      JwtSettings__AllowedOrigins: http://localhost:3000,http://localhost:5173,http://localhost
     ports:
       - "5073:8080"
     volumes:
-      - ./data:/app/data:ro
+      # Giai doan E: the grammar question bank is now the indexed SQLite file
+      # built by database/scripts/build_grammar_questions_db.py (from the
+      # DVC-tracked data/grammar_tense_questions_jsonl - see
+      # docs/DATASET_VERSIONING.md), not the raw JSONL directory - the
+      # container only needs database/, not data/.
+      - ./database:/app/database:ro
     networks:
       - voc-network
 
@@ -168,8 +202,12 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_URLS: http://+:80
-      ANALYTICS_DB: Server=host.docker.internal,1433;Database=voc_analytics;User Id=voc_app;Password=VocApp@2024!;TrustServerCertificate=True;MultipleActiveResultSets=True
-      INTERNAL_API_KEY: ChangeMeSecret
+      ANALYTICS_DB: Server=host.docker.internal,1433;Database=voc_analytics;User Id=voc_app;Password=${SQL_APP_PASSWORD};TrustServerCertificate=True;MultipleActiveResultSets=True
+      JwtSettings__Issuer: VOC.AuthService
+      JwtSettings__Audience: VOC.Client
+      JwtSettings__Secret: ${JWT_SECRET}
+      JwtSettings__AllowedOrigins: http://localhost:3000,http://localhost:5173,http://localhost
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY}
       AGGREGATOR_INTERVAL_SECONDS: "60"
     ports:
       - "5100:80"
@@ -180,8 +218,13 @@ services:
     build:
       context: ./ai-services/services/recommendation-service
       dockerfile: ./Dockerfile
-      args:
-        - BUILD_TYPE=prod
+      # BUILD_TYPE defaults to "dev" (Dockerfile ARG) - only fastapi/uvicorn,
+      # a few MB. Recommendation is still a placeholder scaffold (Giai doan E
+      # in DEVELOPMENT_PLAN.md hasn't started), so the full torch/transformers/
+      # sentence-transformers/scikit-learn/pandas/surprise stack this service's
+      # requirements.txt lists (3-5GB, plus build-essential/gcc/libopenblas to
+      # compile some of it) isn't needed yet. Pass `args: [BUILD_TYPE=prod]`
+      # back here once Giai doan E actually implements ML-based recommendation.
     container_name: voc-recommendation-service
     restart: unless-stopped
     ports:
@@ -197,15 +240,37 @@ services:
     restart: unless-stopped
     env_file:
       - ./ai-services/services/speech-service/.env
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_ISSUER: VOC.AuthService
+      JWT_AUDIENCE: VOC.Client
+      SPEECH_SQL_SERVER: host.docker.internal,1433
+      SPEECH_SQL_DATABASE: voc_speaking
+      SPEECH_SQL_USER: voc_app
+      SPEECH_SQL_PASSWORD: ${SQL_APP_PASSWORD}
+      SPEECH_SQL_ENCRYPT: "yes"
+      SPEECH_SQL_TRUST_SERVER_CERTIFICATE: "yes"
     depends_on:
       kokoro-init:
         condition: service_completed_successfully
+      ollama:
+        condition: service_started
     ports:
       - "8003:8003"
     volumes:
       - ./ai-services/models/stt:/root/.cache/huggingface
       - ./models/tts:/app/models/tts
       - ./ai-services/services/speech-service/.env:/app/.env:ro
+      # benchmark/ is deliberately excluded from the image (.dockerignore) to
+      # keep it lean - the calibration/drift CLI tools run on the host or in
+      # CI, not inside this container. But app/services/quality_gate_status.py
+      # reads benchmark/data/gate_status.json from inside the running
+      # container to decide whether to show a validated band or the
+      # "experimental" banner (Giai doan D) - without this mount, that file
+      # would live only on the host and the container could never see it,
+      # permanently stuck on "not_evaluated" even after a real pilot passes
+      # the gate. This mount is what lets both sides see the same file.
+      - ./ai-services/services/speech-service/benchmark/data:/app/benchmark/data
     networks:
       - voc-network
 
@@ -225,14 +290,38 @@ services:
     networks:
       - voc-network
 
+  writing-service:
+    build:
+      context: ./ai-services/services/writing-service
+      dockerfile: ./Dockerfile
+    container_name: voc-writing-service
+    restart: unless-stopped
+    env_file:
+      - ./ai-services/services/writing-service/.env
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_ISSUER: VOC.AuthService
+      JWT_AUDIENCE: VOC.Client
+      WRITING_SQL_SERVER: host.docker.internal,1433
+      WRITING_SQL_DATABASE: voc_writing
+      WRITING_SQL_USER: voc_app
+      WRITING_SQL_PASSWORD: ${SQL_APP_PASSWORD}
+      WRITING_SQL_ENCRYPT: "yes"
+      WRITING_SQL_TRUST_SERVER_CERTIFICATE: "yes"
+    depends_on:
+      ollama:
+        condition: service_started
+    ports:
+      - "8007:8007"
+    networks:
+      - voc-network
+
   ollama:
     image: ollama/ollama:latest
     container_name: voc-ollama
     restart: unless-stopped
     environment:
       OLLAMA_HOST: 0.0.0.0:11434
-    ports:
-      - "11434:11434"
     volumes:
       - ./ai-services/models/ollama:/root/.ollama
     networks:
@@ -282,7 +371,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_URLS: http://+:8080
-      Gateway__AllowedOrigins: http://localhost:3000,http://localhost:5173,http://localhost
+      Gateway__AllowedOrigins: http://localhost:3000,http://localhost:5173,http://localhost,https://voc-frontend.vercel.app
       Gateway__Routes__AuthService: http://auth-service:8080
       Gateway__Routes__UserService: http://user-service:8080
       Gateway__Routes__VocabularyService: http://vocabulary-service:8080
@@ -292,6 +381,7 @@ services:
       Gateway__Routes__GrammarAiService: http://grammar-ai-service:8006
       Gateway__Routes__AnalyticsService: http://analytics-service:80
       Gateway__Routes__SpeakingService: http://speech-service:8003
+      Gateway__Routes__WritingService: http://writing-service:8007
     depends_on:
       auth-service:
         condition: service_started
@@ -308,6 +398,8 @@ services:
       speech-service:
         condition: service_started
       grammar-service:
+        condition: service_started
+      writing-service:
         condition: service_started
     ports:
       - "5120:8080"
@@ -327,6 +419,88 @@ services:
       - "3000:80"
     networks:
       - voc-network
+
+  # ============================================================
+  # Jenkins CI/CD - controller + agent
+  # ============================================================
+  # jenkins-controller/jenkins-agent are behind the "ci" profile - a plain
+  # `docker compose up` no longer builds/starts them (saves a multi-GB image
+  # build most local dev sessions never need). Opt in explicitly:
+  #   docker compose --profile ci up -d jenkins-controller
+  #
+  # Sau lần chạy đầu:
+  #   1. Chạy: docker compose --profile ci up -d jenkins-controller
+  #   2. Lấy password: docker logs voc-jenkins-controller 2>&1 | findstr "please use the following"
+  #   3. Mở http://localhost:8090, nhập admin password
+  #   4. Cài suggested plugins → tạo user admin
+  #   5. Manage Jenkins → Plugins → Available plugins → cài:
+  #      - Docker Pipeline, Pipeline Utility Steps, SSH Agent, Credentials Binding
+  #   6. Manage Jenkins → Nodes → New Node:
+  #      - Name: voc-agent, Type: Permanent Agent
+  #      - Remote root: /home/jenkins/agent, Labels: docker
+  #      - Launch method: "Launch agent by connecting it to the controller"
+  #      - Save → copy secret
+  #   7. Dán secret vào JENKINS_AGENT_SECRET bên dưới
+  #   8. Chạy: docker compose up -d jenkins-agent
+  # ============================================================
+
+  jenkins-controller:
+    profiles: ["ci"]
+    build:
+      context: ./devops/docker/jenkins
+      dockerfile: controller.Dockerfile
+    container_name: voc-jenkins-controller
+    restart: unless-stopped
+    ports:
+      - "8090:8080"
+      - "50000:50000"
+    volumes:
+      - jenkins-home:/var/jenkins_home
+      - //var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - voc-network
+
+  jenkins-agent:
+    profiles: ["ci"]
+    build:
+      context: ./devops/docker/jenkins
+      dockerfile: agent.Dockerfile
+    container_name: voc-jenkins-agent
+    restart: unless-stopped
+    depends_on:
+      jenkins-controller:
+        condition: service_started
+    environment:
+      JENKINS_URL: http://jenkins-controller:8080
+      JENKINS_AGENT_NAME: voc_agent
+      JENKINS_AGENT_WORKDIR: /home/jenkins/agent
+      JENKINS_SECRET: ${JENKINS_AGENT_SECRET}
+    volumes:
+      - //var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - voc-network
+
+  # ============================================================
+  # Cloudflare Tunnel - expose services ra internet
+  # ============================================================
+  # Cach dung:
+  #   1. Chay: powershell -File devops\cloudflared\setup-tunnel.ps1
+  #   2. Chay: docker compose --profile tunnel up -d cloudflared
+  # ============================================================
+
+  cloudflared:
+    profiles: ["tunnel"]
+    image: cloudflare/cloudflared:latest
+    container_name: voc-cloudflared
+    restart: unless-stopped
+    command: tunnel run
+    volumes:
+      - ./devops/cloudflared:/etc/cloudflared
+    networks:
+      - voc-network
+
+volumes:
+  jenkins-home:
 
 networks:
   voc-network:
